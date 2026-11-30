@@ -209,7 +209,7 @@
                                         <div>
                                             <h4 class="font-bold text-gray-900 text-sm">{{ $schedule->activity_name }}</h4>
                                             <div class="text-xs text-gray-500 mt-0.5">
-                                                Komoditas: <strong class="text-emerald-700">{{ $schedule->crop->name }}</strong>
+                                                Komoditas: <strong class="text-emerald-700">{{ $schedule->crop?->name ?? 'Umum' }}</strong>
                                                 @if ($schedule->land)
                                                     &bull; Lahan: {{ $schedule->land->name }}
                                                 @endif

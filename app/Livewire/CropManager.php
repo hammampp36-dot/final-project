@@ -6,17 +6,22 @@ use App\Models\Crop;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 class CropManager extends Component
 {
+    use WithPagination;
+
     public string $search = '';
 
     public string $selectedCategory = 'all';
 
     public ?int $viewingCropId = null;
 
+    #[Locked]
     public bool $isAdmin = false;
 
     // Admin CRUD state
@@ -34,11 +39,15 @@ class CropManager extends Component
 
     public function mount(bool $isAdmin = false): void
     {
-        $this->isAdmin = $isAdmin || (request()->routeIs('admin.*') || (Auth::check() && Auth::user()->isAdmin() && request()->is('admin*')));
+        $this->isAdmin = Auth::check() && Auth::user()->isAdmin() && (request()->routeIs('admin.*') || request()->is('admin*') || $isAdmin);
     }
 
     public function toggleForm(): void
     {
+        if (! Auth::user()?->isAdmin()) {
+            abort(403);
+        }
+
         $this->showForm = ! $this->showForm;
         if (! $this->showForm) {
             $this->reset(['editingCropId', 'name', 'category', 'estimated_harvest_days', 'planting_guide']);
@@ -47,7 +56,7 @@ class CropManager extends Component
 
     public function editCrop(int $cropId): void
     {
-        if (! $this->isAdmin) {
+        if (! Auth::user()?->isAdmin()) {
             abort(403);
         }
 
@@ -62,7 +71,7 @@ class CropManager extends Component
 
     public function saveCrop(): void
     {
-        if (! $this->isAdmin) {
+        if (! Auth::user()?->isAdmin()) {
             abort(403);
         }
 
@@ -93,7 +102,7 @@ class CropManager extends Component
 
     public function deleteCrop(int $cropId): void
     {
-        if (! $this->isAdmin) {
+        if (! Auth::user()?->isAdmin()) {
             abort(403);
         }
 
@@ -114,6 +123,16 @@ class CropManager extends Component
         $this->viewingCropId = null;
     }
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSelectedCategory(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(): View
     {
         $query = Crop::query();
@@ -131,7 +150,7 @@ class CropManager extends Component
             $query->where('category', $this->selectedCategory);
         }
 
-        $crops = $query->orderBy('name')->get();
+        $crops = $query->orderBy('name')->paginate(15);
         $categories = Crop::select('category')->distinct()->pluck('category');
         $viewingCrop = $this->viewingCropId ? Crop::find($this->viewingCropId) : null;
 

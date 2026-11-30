@@ -17,7 +17,7 @@
                 id="email"
                 type="email"
                 name="email"
-                value="{{ old('email', 'petani@agrismart.id') }}"
+                value="{{ old('email') }}"
                 required
                 autofocus
                 autocomplete="username"
@@ -34,7 +34,6 @@
                 id="password"
                 type="password"
                 name="password"
-                value="password"
                 required
                 autocomplete="current-password"
                 class="w-full text-sm rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"

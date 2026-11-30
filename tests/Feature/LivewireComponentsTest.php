@@ -7,9 +7,11 @@ use App\Livewire\LandManager;
 use App\Livewire\ScheduleManager;
 use App\Livewire\TransactionManager;
 use App\Models\Crop;
+use App\Models\Land;
 use App\Models\Schedule;
 use App\Models\Transaction;
 use App\Models\User;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Livewire;
 
 test('farm calculator livewire component calculates real-time', function () {
@@ -139,4 +141,137 @@ test('crop manager livewire allows admin to add and manage crops', function () {
         'name' => 'Melon Golden',
         'estimated_harvest_days' => 65,
     ]);
+});
+
+test('land manager showQr prevents IDOR for unauthorized users', function () {
+    $user1 = User::factory()->user()->create();
+    $user2 = User::factory()->user()->create();
+    $admin = User::factory()->admin()->create();
+
+    $land = Land::create([
+        'user_id' => $user1->id,
+        'name' => 'Lahan Milik User 1',
+        'area_size' => 1000,
+        'location' => 'Bogor',
+        'qr_code_text' => 'AGRI-LAND-USER1',
+    ]);
+
+    // User 2 cannot access User 1's land QR
+    Livewire::actingAs($user2)
+        ->test(LandManager::class)
+        ->call('showQr', $land->id)
+        ->assertForbidden();
+
+    // Owner can access
+    Livewire::actingAs($user1)
+        ->test(LandManager::class)
+        ->call('showQr', $land->id)
+        ->assertOk()
+        ->assertSet('selectedLandId', $land->id);
+
+    // Admin can access
+    Livewire::actingAs($admin)
+        ->test(LandManager::class, ['isAdmin' => true])
+        ->call('showQr', $land->id)
+        ->assertOk()
+        ->assertSet('selectedLandId', $land->id);
+});
+
+test('schedule manager prevents IDOR when linking land', function () {
+    $user1 = User::factory()->user()->create();
+    $user2 = User::factory()->user()->create();
+    $crop = Crop::firstOrCreate(
+        ['name' => 'Bawang Merah IDOR Test'],
+        ['category' => 'Sayuran', 'estimated_harvest_days' => 60, 'planting_guide' => 'Siram']
+    );
+
+    $foreignLand = Land::create([
+        'user_id' => $user2->id,
+        'name' => 'Lahan Milik User 2',
+        'area_size' => 1500,
+        'location' => 'Brebes',
+        'qr_code_text' => 'AGRI-LAND-FOREIGN',
+    ]);
+
+    // User 1 cannot generate schedule with User 2's land
+    Livewire::actingAs($user1)
+        ->test(ScheduleManager::class)
+        ->set('crop_id', $crop->id)
+        ->set('land_id', $foreignLand->id)
+        ->set('planting_date', now()->format('Y-m-d'))
+        ->call('generateSchedules')
+        ->assertHasErrors(['land_id']);
+
+    // User 1 cannot add manual schedule with User 2's land
+    Livewire::actingAs($user1)
+        ->test(ScheduleManager::class)
+        ->set('crop_id', $crop->id)
+        ->set('land_id', $foreignLand->id)
+        ->set('activity_name', 'Penyiraman Ilegal')
+        ->set('custom_date', now()->format('Y-m-d'))
+        ->call('addManualSchedule')
+        ->assertHasErrors(['land_id']);
+});
+
+test('schedule manager addManualSchedule creates schedule with null crop_id for general activities', function () {
+    $user = User::factory()->user()->create();
+
+    Livewire::actingAs($user)
+        ->test(ScheduleManager::class)
+        ->set('crop_id', null)
+        ->set('land_id', null)
+        ->set('activity_name', 'Pembersihan Saluran Irigasi')
+        ->set('custom_date', now()->format('Y-m-d'))
+        ->call('addManualSchedule')
+        ->assertHasNoErrors();
+
+    $this->assertDatabaseHas('schedules', [
+        'user_id' => $user->id,
+        'crop_id' => null,
+        'activity_name' => 'Pembersihan Saluran Irigasi',
+    ]);
+});
+
+test('farm calculator matches Tomat and preserves decimals from land area', function () {
+    $user = User::factory()->user()->create();
+    $crop = Crop::firstOrCreate(
+        ['name' => 'Tomat'],
+        ['category' => 'Sayuran', 'estimated_harvest_days' => 75]
+    );
+
+    $land = Land::create([
+        'user_id' => $user->id,
+        'name' => 'Petak Desimal',
+        'area_size' => '1250.5',
+        'location' => 'Malang',
+        'qr_code_text' => 'AGRI-LAND-DECIMAL',
+    ]);
+
+    Livewire::actingAs($user)
+        ->test(FarmCalculator::class, ['cropId' => $crop->id, 'area' => 1000])
+        ->assertSee('2.000 Batang')
+        ->assertSee('2.500 Kg Buah')
+        ->call('setAreaFromLand', $land->id)
+        ->assertSet('areaM2', 1250.5);
+});
+
+test('livewire managers use pagination of 15', function () {
+    $user = User::factory()->user()->create();
+
+    // Create 16 lands
+    for ($i = 1; $i <= 16; $i++) {
+        Land::create([
+            'user_id' => $user->id,
+            'name' => "Petak {$i}",
+            'area_size' => 1000,
+            'location' => 'Bandung',
+            'qr_code_text' => "AGRI-LAND-PAG-{$i}",
+        ]);
+    }
+
+    Livewire::actingAs($user)
+        ->test(LandManager::class)
+        ->assertViewHas('lands', function ($lands) {
+            return $lands instanceof LengthAwarePaginator && $lands->perPage() === 15;
+        });
 });

@@ -8,12 +8,17 @@ use App\Models\Schedule;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 class ScheduleManager extends Component
 {
+    use WithPagination;
+
     public ?int $crop_id = null;
 
     public ?int $land_id = null;
@@ -28,11 +33,12 @@ class ScheduleManager extends Component
 
     public bool $isAutoGenerator = true;
 
+    #[Locked]
     public bool $isAdmin = false;
 
     public function mount(bool $isAdmin = false): void
     {
-        $this->isAdmin = $isAdmin || (request()->routeIs('admin.*') || (Auth::check() && Auth::user()->isAdmin() && request()->is('admin*')));
+        $this->isAdmin = Auth::check() && Auth::user()->isAdmin() && (request()->routeIs('admin.*') || request()->is('admin*') || $isAdmin);
         $this->planting_date = now()->format('Y-m-d');
         $this->custom_date = now()->format('Y-m-d');
 
@@ -52,7 +58,14 @@ class ScheduleManager extends Component
         $this->validate([
             'crop_id' => ['required', 'exists:crops,id'],
             'planting_date' => ['required', 'date'],
-            'land_id' => ['nullable', 'exists:lands,id'],
+            'land_id' => [
+                'nullable',
+                Rule::exists('lands', 'id')->where(function ($query) {
+                    if (! Auth::user()?->isAdmin()) {
+                        $query->where('user_id', Auth::id());
+                    }
+                }),
+            ],
         ]);
 
         $crop = Crop::findOrFail($this->crop_id);
@@ -102,13 +115,20 @@ class ScheduleManager extends Component
             'activity_name' => ['required', 'string', 'max:255'],
             'custom_date' => ['required', 'date'],
             'crop_id' => ['nullable', 'exists:crops,id'],
-            'land_id' => ['nullable', 'exists:lands,id'],
+            'land_id' => [
+                'nullable',
+                Rule::exists('lands', 'id')->where(function ($query) {
+                    if (! Auth::user()?->isAdmin()) {
+                        $query->where('user_id', Auth::id());
+                    }
+                }),
+            ],
         ]);
 
         Schedule::create([
             'user_id' => Auth::id(),
-            'crop_id' => $this->crop_id,
-            'land_id' => $this->land_id,
+            'crop_id' => $this->crop_id ?: null,
+            'land_id' => $this->land_id ?: null,
             'activity_name' => $this->activity_name,
             'scheduled_date' => $this->custom_date,
             'status' => 'pending',
@@ -122,7 +142,7 @@ class ScheduleManager extends Component
     {
         $schedule = Schedule::findOrFail($scheduleId);
 
-        if (! $this->isAdmin && $schedule->user_id !== Auth::id()) {
+        if (! Auth::user()?->isAdmin() && $schedule->user_id !== Auth::id()) {
             abort(403);
         }
 
@@ -135,7 +155,7 @@ class ScheduleManager extends Component
     {
         $schedule = Schedule::findOrFail($scheduleId);
 
-        if (! $this->isAdmin && $schedule->user_id !== Auth::id()) {
+        if (! Auth::user()?->isAdmin() && $schedule->user_id !== Auth::id()) {
             abort(403);
         }
 
@@ -143,10 +163,16 @@ class ScheduleManager extends Component
         session()->flash('success', 'Jadwal aktivitas berhasil dihapus.');
     }
 
+    public function updatingActiveTab(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(): View
     {
+        $isAdmin = Auth::check() && Auth::user()->isAdmin() && $this->isAdmin;
         $crops = Crop::orderBy('name')->get();
-        $lands = $this->isAdmin ? Land::orderBy('name')->get() : Land::where('user_id', Auth::id())->orderBy('name')->get();
+        $lands = $isAdmin ? Land::orderBy('name')->get() : Land::where('user_id', Auth::id())->orderBy('name')->get();
 
         $selectedCrop = $this->crop_id ? Crop::find($this->crop_id) : null;
         $estimatedHarvest = null;
@@ -155,7 +181,7 @@ class ScheduleManager extends Component
             $estimatedHarvest = Carbon::parse($this->planting_date)->addDays($selectedCrop->estimated_harvest_days);
         }
 
-        $query = $this->isAdmin ? Schedule::with(['crop', 'land', 'user']) : Schedule::with(['crop', 'land'])->where('user_id', Auth::id());
+        $query = $isAdmin ? Schedule::with(['crop', 'land', 'user']) : Schedule::with(['crop', 'land'])->where('user_id', Auth::id());
 
         $today = now()->format('Y-m-d');
 
@@ -170,10 +196,10 @@ class ScheduleManager extends Component
             $query->where('status', 'pending')->where('scheduled_date', '<', $today);
         }
 
-        $schedules = $query->orderBy('scheduled_date', 'asc')->get();
+        $schedules = $query->orderBy('scheduled_date', 'asc')->paginate(15);
 
         // Calculate counts for tabs
-        $baseQuery = $this->isAdmin ? Schedule::query() : Schedule::where('user_id', Auth::id());
+        $baseQuery = $isAdmin ? Schedule::query() : Schedule::where('user_id', Auth::id());
         $allCount = (clone $baseQuery)->count();
         $pendingCount = (clone $baseQuery)->where('status', 'pending')->count();
         $todayCount = (clone $baseQuery)->where('scheduled_date', $today)->count();
@@ -186,6 +212,7 @@ class ScheduleManager extends Component
             'selectedCrop' => $selectedCrop,
             'estimatedHarvest' => $estimatedHarvest,
             'schedules' => $schedules,
+            'isAdmin' => $isAdmin,
             'counts' => [
                 'all' => $allCount,
                 'pending' => $pendingCount,

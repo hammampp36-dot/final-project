@@ -203,6 +203,10 @@
                     </div>
                 @endforeach
             </div>
+
+            <div class="mt-6">
+                {{ $crops->links() }}
+            </div>
         @endif
 
         <!-- Panduan Modal -->

@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ScheduleController extends Controller
@@ -62,7 +63,14 @@ class ScheduleController extends Controller
     {
         $validated = $request->validate([
             'crop_id' => ['required', 'exists:crops,id'],
-            'land_id' => ['nullable', 'exists:lands,id'],
+            'land_id' => [
+                'nullable',
+                Rule::exists('lands', 'id')->where(function ($query) {
+                    if (! Auth::user()?->isAdmin()) {
+                        $query->where('user_id', Auth::id());
+                    }
+                }),
+            ],
             'planting_date' => ['required', 'date'],
         ]);
 

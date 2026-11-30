@@ -40,7 +40,7 @@ class LandController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'area_size' => ['required', 'string', 'max:100'],
+            'area_size' => ['required', 'numeric', 'min:1'],
             'location' => ['required', 'string', 'max:255'],
         ]);
 
@@ -71,7 +71,7 @@ class LandController extends Controller
      */
     public function show(Land $land): View
     {
-        abort_if($land->user_id !== Auth::id(), 403, 'Akses tidak diizinkan.');
+        abort_if(! Auth::user()?->isAdmin() && $land->user_id !== Auth::id(), 403, 'Akses tidak diizinkan.');
 
         $land->load(['schedules.crop']);
 
@@ -86,7 +86,7 @@ class LandController extends Controller
      */
     public function downloadQr(Land $land)
     {
-        abort_if($land->user_id !== Auth::id(), 403, 'Akses tidak diizinkan.');
+        abort_if(! Auth::user()?->isAdmin() && $land->user_id !== Auth::id(), 403, 'Akses tidak diizinkan.');
 
         $svg = QrCode::format('svg')->size(400)->generate($land->qr_code_text);
         $fileName = 'qrcode-lahan-'.Str::slug($land->name).'.svg';

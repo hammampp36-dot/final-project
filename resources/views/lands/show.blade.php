@@ -125,7 +125,7 @@
                                         <div>
                                             <div class="font-semibold text-gray-900 text-sm">{{ $sched->activity_name }}</div>
                                             <div class="text-xs text-gray-500">
-                                                Komoditas: {{ $sched->crop->name }} &bull; Tanggal: {{ $sched->scheduled_date->translatedFormat('d M Y') }}
+                                                Komoditas: {{ $sched->crop?->name ?? 'Umum' }} &bull; Tanggal: {{ $sched->scheduled_date->translatedFormat('d M Y') }}
                                             </div>
                                         </div>
                                         <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold {{ $sched->status === 'completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">

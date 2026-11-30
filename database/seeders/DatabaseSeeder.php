@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Administrator Agrismart',
                 'password' => bcrypt('password'),
                 'role' => 'admin',
+                'email_verified_at' => now(),
             ]
         );
 
@@ -34,6 +35,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Petani Pintar',
                 'password' => bcrypt('password'),
                 'role' => 'user',
+                'email_verified_at' => now(),
             ]
         );
     }

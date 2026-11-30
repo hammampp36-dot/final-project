@@ -6,11 +6,15 @@ use App\Models\Transaction;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 class TransactionManager extends Component
 {
+    use WithPagination;
+
     public string $type = 'expense';
 
     public string $category = 'Pembelian Pupuk & Obat';
@@ -25,6 +29,7 @@ class TransactionManager extends Component
 
     public bool $showForm = false;
 
+    #[Locked]
     public bool $isAdmin = false;
 
     /**
@@ -49,7 +54,7 @@ class TransactionManager extends Component
 
     public function mount(bool $isAdmin = false): void
     {
-        $this->isAdmin = $isAdmin || (request()->routeIs('admin.*') || (Auth::check() && Auth::user()->isAdmin() && request()->is('admin*')));
+        $this->isAdmin = Auth::check() && Auth::user()->isAdmin() && (request()->routeIs('admin.*') || request()->is('admin*') || $isAdmin);
         $this->transaction_date = now()->format('Y-m-d');
         $this->category = $this->commonCategories['expense'][0];
     }
@@ -107,15 +112,21 @@ class TransactionManager extends Component
         session()->flash('success', 'Transaksi keuangan berhasil dihapus oleh Administrator.');
     }
 
+    public function updatingFilterType(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(): View
     {
-        $baseQuery = $this->isAdmin ? Transaction::query() : Transaction::where('user_id', Auth::id());
+        $isAdmin = Auth::check() && Auth::user()->isAdmin() && $this->isAdmin;
+        $baseQuery = $isAdmin ? Transaction::query() : Transaction::where('user_id', Auth::id());
 
         $totalIncome = (clone $baseQuery)->where('type', 'income')->sum('amount');
         $totalExpense = (clone $baseQuery)->where('type', 'expense')->sum('amount');
         $netProfit = $totalIncome - $totalExpense;
 
-        $listQuery = $this->isAdmin ? Transaction::with('user') : Transaction::where('user_id', Auth::id());
+        $listQuery = $isAdmin ? Transaction::with('user') : Transaction::where('user_id', Auth::id());
 
         if ($this->filterType === 'income') {
             $listQuery->where('type', 'income');
@@ -123,13 +134,14 @@ class TransactionManager extends Component
             $listQuery->where('type', 'expense');
         }
 
-        $transactions = $listQuery->orderBy('transaction_date', 'desc')->latest()->get();
+        $transactions = $listQuery->orderBy('transaction_date', 'desc')->latest()->paginate(15);
 
         return view('livewire.transaction-manager', [
             'totalIncome' => $totalIncome,
             'totalExpense' => $totalExpense,
             'netProfit' => $netProfit,
             'transactions' => $transactions,
+            'isAdmin' => $isAdmin,
         ]);
     }
 }

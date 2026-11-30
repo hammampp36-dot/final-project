@@ -7,11 +7,15 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 class LandManager extends Component
 {
+    use WithPagination;
+
     public string $name = '';
 
     public ?float $area_size = null;
@@ -22,13 +26,14 @@ class LandManager extends Component
 
     public ?int $selectedLandId = null;
 
+    #[Locked]
     public bool $isAdmin = false;
 
     public bool $showCreateForm = false;
 
     public function mount(bool $isAdmin = false): void
     {
-        $this->isAdmin = $isAdmin || (request()->routeIs('admin.*') || (Auth::check() && Auth::user()->isAdmin() && request()->is('admin*')));
+        $this->isAdmin = Auth::check() && Auth::user()->isAdmin() && (request()->routeIs('admin.*') || request()->is('admin*') || $isAdmin);
     }
 
     /**
@@ -85,7 +90,7 @@ class LandManager extends Component
     {
         $land = Land::findOrFail($landId);
 
-        if (! $this->isAdmin && $land->user_id !== Auth::id()) {
+        if (! Auth::user()?->isAdmin() && $land->user_id !== Auth::id()) {
             abort(403, 'Akses tidak sah untuk menghapus petak lahan ini.');
         }
 
@@ -100,6 +105,12 @@ class LandManager extends Component
 
     public function showQr(int $landId): void
     {
+        $land = Land::findOrFail($landId);
+
+        if (! Auth::user()?->isAdmin() && $land->user_id !== Auth::id()) {
+            abort(403, 'Akses tidak sah untuk melihat QR Code petak lahan ini.');
+        }
+
         $this->selectedLandId = $landId;
     }
 
@@ -108,9 +119,15 @@ class LandManager extends Component
         $this->selectedLandId = null;
     }
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(): View
     {
-        $query = $this->isAdmin ? Land::with('user') : Land::where('user_id', Auth::id());
+        $isAdmin = Auth::check() && Auth::user()->isAdmin() && $this->isAdmin;
+        $query = $isAdmin ? Land::with('user') : Land::where('user_id', Auth::id());
 
         if (! empty($this->search)) {
             $search = '%'.$this->search.'%';
@@ -121,12 +138,13 @@ class LandManager extends Component
             });
         }
 
-        $lands = $query->latest()->get();
+        $lands = $query->latest()->paginate(15);
         $selectedLand = $this->selectedLandId ? Land::find($this->selectedLandId) : null;
 
         return view('livewire.land-manager', [
             'lands' => $lands,
             'selectedLand' => $selectedLand,
+            'isAdmin' => $isAdmin,
         ]);
     }
 }

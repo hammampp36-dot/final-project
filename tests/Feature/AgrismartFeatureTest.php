@@ -4,6 +4,7 @@ use App\Models\Crop;
 use App\Models\Land;
 use App\Models\Schedule;
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 
 test('authenticated user can view lands and create a new land with qr code', function () {
     $user = User::factory()->create();
@@ -13,7 +14,7 @@ test('authenticated user can view lands and create a new land with qr code', fun
 
     $response = $this->actingAs($user)->post(route('lands.store'), [
         'name' => 'Lahan Blok C - Jagung',
-        'area_size' => '2.000 m²',
+        'area_size' => 2000,
         'location' => 'Desa Sukamaju No. 12',
     ]);
 
@@ -71,6 +72,31 @@ test('user can generate smart farming schedule from crop catalog', function () {
     expect($schedule->fresh()->status)->toBe('completed');
 });
 
+test('user cannot link schedule to other user land due to idor protection', function () {
+    $user1 = User::factory()->create();
+    $user2 = User::factory()->create();
+    $crop = Crop::firstOrCreate(
+        ['name' => 'Cabai Merah Test'],
+        ['category' => 'Sayuran', 'estimated_harvest_days' => 90, 'planting_guide' => 'Siram teratur']
+    );
+
+    $foreignLand = Land::create([
+        'user_id' => $user2->id,
+        'name' => 'Lahan Milik Petani Lain',
+        'area_size' => '1.000 m²',
+        'location' => 'Garut',
+        'qr_code_text' => 'AGRI-LAND-FOREIGN-SCHEDULE',
+    ]);
+
+    $response = $this->actingAs($user1)->post(route('schedules.store'), [
+        'crop_id' => $crop->id,
+        'land_id' => $foreignLand->id,
+        'planting_date' => now()->format('Y-m-d'),
+    ]);
+
+    $response->assertSessionHasErrors(['land_id']);
+});
+
 test('user can record transactions and see net profit', function () {
     $user = User::factory()->create();
 
@@ -126,12 +152,50 @@ test('user can download land qr code svg and scan/search land', function () {
     $scanResponse->assertSee('Lahan Uji Scan');
 });
 
-test('user can export transactions to csv', function () {
+test('admin can download farmer land qr code svg', function () {
+    $farmer = User::factory()->user()->create();
+    $admin = User::factory()->admin()->create();
+
+    $land = Land::create([
+        'user_id' => $farmer->id,
+        'name' => 'Lahan Petani Mitra',
+        'area_size' => 1200,
+        'location' => 'Sukabumi',
+        'qr_code_text' => 'AGRI-LAND-FARMER-QR',
+    ]);
+
+    $response = $this->actingAs($admin)->get(route('lands.qr-download', $land));
+    $response->assertStatus(200);
+    $response->assertHeader('Content-Type', 'image/svg+xml');
+});
+
+test('admin lands and crops resources do not expose nonexistent routes', function () {
+    // admin.crops does not have show route
+    expect(Route::has('admin.crops.show'))->toBeFalse();
+
+    // admin.lands does not have create or edit route
+    expect(Route::has('admin.lands.create'))->toBeFalse();
+    expect(Route::has('admin.lands.edit'))->toBeFalse();
+});
+
+test('user can export transactions to csv with formula escaping and bom', function () {
     $user = User::factory()->create();
+    $user->transactions()->create([
+        'type' => 'income',
+        'category' => '=1+1 CMD Injection',
+        'amount' => 50000,
+        'transaction_date' => now(),
+        'description' => '+12345 Dangerous Desc',
+    ]);
 
     $response = $this->actingAs($user)->get(route('transactions.export'));
     $response->assertStatus(200);
     $response->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+
+    $content = $response->streamedContent();
+    expect(str_starts_with($content, "\xEF\xBB\xBF"))->toBeTrue();
+    expect($content)->toContain("'=1+1 CMD Injection");
+    expect($content)->toContain("'+12345 Dangerous Desc");
 });
 
 test('authenticated user can view crops catalog', function () {

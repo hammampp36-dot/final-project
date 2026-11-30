@@ -25,7 +25,7 @@
                         <label for="code" class="block text-sm font-semibold text-gray-800 mb-1">
                             Kode QR Lahan atau ID
                         </label>
-                        <div class="flex gap-2">
+                        <div class="flex flex-col sm:flex-row gap-2">
                             <input type="text"
                                    id="code"
                                    name="code"

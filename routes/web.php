@@ -96,11 +96,11 @@ Route::middleware(['auth', 'verified', 'role:admin'])
 
         // 3.3 Master Katalog Tanaman (Full Livewire CRUD)
         Route::get('/crops', CropManager::class)->name('crops.index');
-        Route::resource('crops', AdminCropController::class)->except(['index']);
+        Route::resource('crops', AdminCropController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
 
         // 3.4 Supervisi Lahan Seluruh Petani (Full Livewire)
         Route::get('/lands', LandManager::class)->name('lands.index');
-        Route::resource('lands', AdminLandController::class)->except(['index']);
+        Route::resource('lands', AdminLandController::class)->only(['show', 'destroy']);
 
         // 3.5 Supervisi Jadwal & Agenda Global (Full Livewire)
         Route::get('/schedules', ScheduleManager::class)->name('schedules.index');

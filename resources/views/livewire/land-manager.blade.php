@@ -230,6 +230,10 @@
                     </div>
                 @endforeach
             </div>
+
+            <div class="mt-6">
+                {{ $lands->links() }}
+            </div>
         @endif
 
         <!-- QR Code Preview Modal -->

@@ -88,12 +88,13 @@ class TransactionController extends Controller
         $transactions = Auth::user()->transactions()->latest('transaction_date')->get();
 
         $headers = [
-            'Content-Type' => 'text/csv',
+            'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="laporan-keuangan-agrismart-'.date('Y-m-d').'.csv"',
         ];
 
         $callback = function () use ($transactions) {
             $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, ['ID', 'Tanggal', 'Tipe', 'Kategori', 'Nominal (Rp)', 'Keterangan']);
 
             foreach ($transactions as $trx) {
@@ -101,9 +102,9 @@ class TransactionController extends Controller
                     $trx->id,
                     $trx->transaction_date->format('Y-m-d'),
                     $trx->type === 'income' ? 'Pemasukan' : 'Pengeluaran',
-                    $trx->category,
+                    $this->escapeCsvFormula($trx->category),
                     $trx->amount,
-                    $trx->description ?: '-',
+                    $this->escapeCsvFormula($trx->description ?: '-'),
                 ]);
             }
 
@@ -111,6 +112,18 @@ class TransactionController extends Controller
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Escape leading formula injection characters in CSV fields.
+     */
+    private function escapeCsvFormula(mixed $value): mixed
+    {
+        if (is_string($value) && preg_match('/^[=+\-@\t\r]/', $value)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 
     /**

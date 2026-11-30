@@ -11,7 +11,7 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-5 sm:-my-px sm:ms-8 sm:flex items-center">
+                <div class="hidden space-x-5 {{ Auth::user()->isAdmin() ? 'lg:-my-px lg:ms-8 lg:flex' : 'sm:-my-px sm:ms-8 sm:flex' }} items-center">
                     @if (Auth::user()->isAdmin())
                         <!-- MENU KHUSUS ROLE ADMIN -->
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
@@ -71,7 +71,7 @@
             </div>
 
             <!-- Settings Dropdown & Role Badge -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6 gap-3">
+            <div class="hidden {{ Auth::user()->isAdmin() ? 'lg:flex lg:items-center lg:ms-6' : 'sm:flex sm:items-center sm:ms-6' }} gap-3">
                 <!-- Role Badge -->
                 @if (Auth::user()->isAdmin())
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
@@ -121,7 +121,7 @@
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
+            <div class="-me-2 flex items-center {{ Auth::user()->isAdmin() ? 'lg:hidden' : 'sm:hidden' }}">
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md {{ Auth::user()->isAdmin() ? 'text-indigo-600 hover:bg-indigo-50' : 'text-emerald-600 hover:bg-emerald-50' }} focus:outline-none transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -133,7 +133,7 @@
     </div>
 
     <!-- Responsive Mobile Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden {{ Auth::user()->isAdmin() ? 'lg:hidden' : 'sm:hidden' }}">
         <div class="pt-2 pb-3 space-y-1">
             @if (Auth::user()->isAdmin())
                 <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
@@ -176,12 +176,12 @@
                     {{ __('Katalog Tanaman') }}
                 </x-responsive-nav-link>
 
-                <x-responsive-nav-link :href="route('calculator.index')" :active="request()->routeIs('calculator.*')">
-                    {{ __('Kalkulator Tani') }}
-                </x-responsive-nav-link>
-
                 <x-responsive-nav-link :href="route('schedules.index')" :active="request()->routeIs('schedules.*')">
                     {{ __('Jadwal Tanam') }}
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('calculator.index')" :active="request()->routeIs('calculator.*')">
+                    {{ __('Kalkulator Tani') }}
                 </x-responsive-nav-link>
 
                 <x-responsive-nav-link :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">

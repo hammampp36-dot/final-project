@@ -80,7 +80,7 @@
                                     <div>
                                         <h4 class="font-semibold text-gray-900 text-xs">{{ $sched->activity_name }}</h4>
                                         <div class="text-2xs text-gray-400 mt-0.5">
-                                            Komoditas: {{ $sched->crop->name }} &bull; Tgl: {{ $sched->scheduled_date->format('d M Y') }}
+                                            Komoditas: {{ $sched->crop?->name ?? 'Umum' }} &bull; Tgl: {{ $sched->scheduled_date->format('d M Y') }}
                                         </div>
                                     </div>
                                     <span class="inline-flex px-2 py-0.5 rounded-full text-2xs font-bold {{ $sched->status === 'completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">

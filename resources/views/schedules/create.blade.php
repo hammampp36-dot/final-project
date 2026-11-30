@@ -46,7 +46,7 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 @foreach ($crops as $crop)
-                                    <label class="relative flex flex-col p-4 rounded-xl border-2 cursor-pointer transition hover:border-emerald-500 has-checked:border-emerald-600 has-checked:bg-emerald-50/40">
+                                    <label class="relative flex flex-col p-4 rounded-xl border-2 cursor-pointer transition hover:border-emerald-500 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40">
                                         <div class="flex items-start justify-between">
                                             <div>
                                                 <span class="text-xs font-semibold uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">

@@ -42,7 +42,7 @@ class FarmCalculator extends Component
         $land = Land::where('user_id', Auth::id())->find($landId);
 
         if ($land) {
-            $clean = preg_replace('/[^\d]/', '', (string) $land->area_size);
+            $clean = preg_replace('/[^\d.]/', '', str_replace(',', '.', (string) $land->area_size));
             $parsed = (float) $clean;
 
             if ($parsed > 0) {
@@ -68,7 +68,7 @@ class FarmCalculator extends Component
 
         $seedAmount = match ($selectedCrop->name) {
             'Cabai Merah' => number_format((int) round(1700 * $multiplier), 0, ',', '.').' Batang',
-            'Tomat Mawar' => number_format((int) round(2000 * $multiplier), 0, ',', '.').' Batang',
+            'Tomat' => number_format((int) round(2000 * $multiplier), 0, ',', '.').' Batang',
             'Jagung Manis' => number_format(round(7 * $multiplier, 1), 1, ',', '.').' Kg',
             'Padi Sawah' => number_format(round(25 * $multiplier, 1), 1, ',', '.').' Kg',
             'Bawang Merah' => number_format(round(100 * $multiplier, 1), 1, ',', '.').' Kg Umbi',
@@ -82,7 +82,7 @@ class FarmCalculator extends Component
 
         $harvestYield = match ($selectedCrop->name) {
             'Cabai Merah' => number_format((int) round(1200 * $multiplier), 0, ',', '.').' Kg Cabai Segar',
-            'Tomat Mawar' => number_format((int) round(2500 * $multiplier), 0, ',', '.').' Kg Buah',
+            'Tomat' => number_format((int) round(2500 * $multiplier), 0, ',', '.').' Kg Buah',
             'Jagung Manis' => number_format((int) round(1800 * $multiplier), 0, ',', '.').' Kg Tongkol',
             'Padi Sawah' => number_format((int) round(650 * $multiplier), 0, ',', '.').' Kg Gabah Kering',
             'Bawang Merah' => number_format((int) round(1000 * $multiplier), 0, ',', '.').' Kg Bawang Segar',
