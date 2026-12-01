@@ -12,23 +12,6 @@ use Illuminate\View\View;
 class AdminCropController extends Controller
 {
     /**
-     * Display a listing of crops for admin management.
-     */
-    public function index(Request $request): View
-    {
-        $query = Crop::withCount('schedules')->orderBy('name');
-
-        if ($request->filled('category')) {
-            $query->where('category', $request->query('category'));
-        }
-
-        $crops = $query->paginate(12)->withQueryString();
-        $categories = Crop::select('category')->distinct()->pluck('category');
-
-        return view('admin.crops.index', compact('crops', 'categories'));
-    }
-
-    /**
      * Show the form for creating a new crop.
      */
     public function create(): View

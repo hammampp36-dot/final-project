@@ -36,6 +36,19 @@ class ScheduleManager extends Component
     public bool $isAutoGenerator = true;
 
     #[Locked]
+    public ?int $editingScheduleId = null;
+
+    public string $edit_activity_name = '';
+
+    public string $edit_scheduled_date = '';
+
+    public string $edit_status = 'pending';
+
+    public ?int $edit_crop_id = null;
+
+    public ?int $edit_land_id = null;
+
+    #[Locked]
     public bool $isAdmin = false;
 
     public function mount(bool $isAdmin = false): void
@@ -49,14 +62,31 @@ class ScheduleManager extends Component
             $this->activeTab = $requestedTab;
         }
 
-        $firstCrop = Crop::first();
-        if ($firstCrop) {
-            $this->crop_id = $firstCrop->id;
+        $requestedCropId = request()->query('crop_id') ? (int) request()->query('crop_id') : null;
+        if ($requestedCropId && Crop::whereKey($requestedCropId)->exists()) {
+            $this->crop_id = $requestedCropId;
+        } else {
+            $firstCrop = Crop::cachedMasterList()->first();
+            if ($firstCrop) {
+                $this->crop_id = $firstCrop->id;
+            }
         }
 
-        $firstLand = Land::where('user_id', Auth::id())->first();
-        if ($firstLand) {
-            $this->land_id = $firstLand->id;
+        $requestedLandId = request()->query('land_id') ? (int) request()->query('land_id') : null;
+        if ($requestedLandId) {
+            $land = Auth::user()?->isAdmin()
+                ? Land::find($requestedLandId)
+                : Land::where('user_id', Auth::id())->find($requestedLandId);
+            if ($land) {
+                $this->land_id = $land->id;
+            }
+        }
+
+        if ($this->land_id === null) {
+            $firstLand = Land::where('user_id', Auth::id())->first();
+            if ($firstLand) {
+                $this->land_id = $firstLand->id;
+            }
         }
     }
 
@@ -111,6 +141,78 @@ class ScheduleManager extends Component
         session()->flash('success', 'Aktivitas tani baru berhasil ditambahkan ke jadwal.');
     }
 
+    public function editSchedule(int $scheduleId): void
+    {
+        $schedule = Schedule::findOrFail($scheduleId);
+
+        if (! Auth::user()?->isAdmin() && $schedule->user_id !== Auth::id()) {
+            abort(403, 'Akses tidak sah untuk mengubah jadwal ini.');
+        }
+
+        $this->editingScheduleId = $schedule->id;
+        $this->edit_activity_name = $schedule->activity_name;
+        $this->edit_scheduled_date = $schedule->scheduled_date->format('Y-m-d');
+        $this->edit_status = $schedule->status;
+        $this->edit_crop_id = $schedule->crop_id;
+        $this->edit_land_id = $schedule->land_id;
+        $this->resetValidation();
+    }
+
+    public function cancelEdit(): void
+    {
+        $this->reset([
+            'editingScheduleId',
+            'edit_activity_name',
+            'edit_scheduled_date',
+            'edit_status',
+            'edit_crop_id',
+            'edit_land_id',
+        ]);
+        $this->edit_status = 'pending';
+        $this->resetValidation();
+    }
+
+    public function updateSchedule(): void
+    {
+        if ($this->editingScheduleId === null) {
+            return;
+        }
+
+        $schedule = Schedule::findOrFail($this->editingScheduleId);
+
+        if (! Auth::user()?->isAdmin() && $schedule->user_id !== Auth::id()) {
+            abort(403, 'Akses tidak sah untuk memperbarui jadwal ini.');
+        }
+
+        $ownerId = $schedule->user_id;
+
+        $validated = $this->validate([
+            'edit_activity_name' => ['required', 'string', 'max:255'],
+            'edit_scheduled_date' => ['required', 'date'],
+            'edit_status' => ['required', Rule::in(['pending', 'completed'])],
+            'edit_crop_id' => ['nullable', 'exists:crops,id'],
+            'edit_land_id' => [
+                'nullable',
+                Rule::exists('lands', 'id')->where(function ($query) use ($ownerId) {
+                    if (! Auth::user()?->isAdmin()) {
+                        $query->where('user_id', $ownerId);
+                    }
+                }),
+            ],
+        ]);
+
+        $schedule->update([
+            'activity_name' => $validated['edit_activity_name'],
+            'scheduled_date' => $validated['edit_scheduled_date'],
+            'status' => $validated['edit_status'],
+            'crop_id' => $validated['edit_crop_id'] ?: null,
+            'land_id' => $validated['edit_land_id'] ?: null,
+        ]);
+
+        $this->cancelEdit();
+        session()->flash('success', 'Jadwal aktivitas berhasil diperbarui.');
+    }
+
     public function toggleStatus(int $scheduleId): void
     {
         $schedule = Schedule::findOrFail($scheduleId);
@@ -133,6 +235,11 @@ class ScheduleManager extends Component
         }
 
         $schedule->delete();
+
+        if ($this->editingScheduleId === $scheduleId) {
+            $this->cancelEdit();
+        }
+
         session()->flash('success', 'Jadwal aktivitas berhasil dihapus.');
     }
 

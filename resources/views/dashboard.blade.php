@@ -10,8 +10,8 @@
                 </p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('schedules.create') }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <a href="{{ route('schedules.index', ['create' => 1]) }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
                     Jadwal Cerdas Baru
@@ -121,7 +121,7 @@
                         </p>
                     </div>
                     <div class="mt-6 flex flex-wrap items-center gap-2">
-                        <a href="{{ route('lands.create') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                        <a href="{{ route('lands.index', ['create' => 1]) }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             + Tambah Lahan
                         </a>
                         <a href="{{ route('lands.index') }}" class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl transition">
@@ -142,7 +142,7 @@
                         </p>
                     </div>
                     <div class="mt-6 flex flex-wrap items-center gap-2">
-                        <a href="{{ route('schedules.create') }}" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                        <a href="{{ route('schedules.index', ['create' => 1]) }}" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             + Generate Jadwal
                         </a>
                         <a href="{{ route('schedules.index') }}" class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl transition">
@@ -163,7 +163,7 @@
                         </p>
                     </div>
                     <div class="mt-6 flex flex-wrap items-center gap-2">
-                        <a href="{{ route('transactions.create') }}" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                        <a href="{{ route('transactions.index', ['create' => 1]) }}" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             + Catat Kas
                         </a>
                         <a href="{{ route('transactions.index') }}" class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl transition">
@@ -192,7 +192,7 @@
                     @if ($upcomingSchedules->isEmpty())
                         <div class="py-8 text-center text-gray-500">
                             <p class="text-sm">Tidak ada agenda perawatan yang menunggu saat ini.</p>
-                            <a href="{{ route('schedules.create') }}" class="mt-3 inline-flex items-center text-xs font-semibold text-emerald-600 hover:underline">
+                            <a href="{{ route('schedules.index', ['create' => 1]) }}" class="mt-3 inline-flex items-center text-xs font-semibold text-emerald-600 hover:underline">
                                 + Buat Jadwal Tanam Baru
                             </a>
                         </div>

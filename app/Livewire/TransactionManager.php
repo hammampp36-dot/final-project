@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Transaction;
+use App\Services\TransactionService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -44,6 +45,10 @@ class TransactionManager extends Component
         $this->isAdmin = Auth::check() && Auth::user()->isAdmin() && (request()->routeIs('admin.*') || request()->is('admin*') || $isAdmin);
         $this->transaction_date = now()->format('Y-m-d');
         $this->category = $this->commonCategories['expense'][0];
+
+        if (! $this->isAdmin && request()->boolean('create')) {
+            $this->showForm = true;
+        }
     }
 
     public function updatedType(string $newType): void
@@ -73,14 +78,7 @@ class TransactionManager extends Component
             StoreTransactionRequest::transactionMessages()
         );
 
-        Transaction::create([
-            'user_id' => Auth::id(),
-            'type' => $validated['type'],
-            'category' => $validated['category'],
-            'amount' => $validated['amount'],
-            'transaction_date' => $validated['transaction_date'],
-            'description' => $validated['description'] ?? null,
-        ]);
+        app(TransactionService::class)->record(Auth::user(), $validated);
 
         $this->reset(['amount', 'description']);
         $this->showForm = false;
@@ -95,7 +93,7 @@ class TransactionManager extends Component
         }
 
         $transaction = Transaction::findOrFail($transactionId);
-        $transaction->delete();
+        app(TransactionService::class)->delete($transaction);
 
         session()->flash('success', 'Transaksi keuangan berhasil dihapus oleh Administrator.');
     }
@@ -108,17 +106,7 @@ class TransactionManager extends Component
     public function render(): View
     {
         $isAdmin = Auth::check() && Auth::user()->isAdmin() && $this->isAdmin;
-        $baseQuery = $isAdmin ? Transaction::query() : Transaction::where('user_id', Auth::id());
-        $totals = $baseQuery
-            ->selectRaw(
-                "COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as total_income,
-                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as total_expense"
-            )
-            ->first();
-
-        $totalIncome = (float) ($totals->total_income ?? 0);
-        $totalExpense = (float) ($totals->total_expense ?? 0);
-        $netProfit = $totalIncome - $totalExpense;
+        $summary = app(TransactionService::class)->summarize($isAdmin ? null : Auth::user());
 
         $listQuery = $isAdmin ? Transaction::with('user') : Transaction::where('user_id', Auth::id());
 
@@ -131,9 +119,9 @@ class TransactionManager extends Component
         $transactions = $listQuery->orderBy('transaction_date', 'desc')->latest()->paginate(15);
 
         return view('livewire.transaction-manager', [
-            'totalIncome' => $totalIncome,
-            'totalExpense' => $totalExpense,
-            'netProfit' => $netProfit,
+            'totalIncome' => $summary['totalIncome'],
+            'totalExpense' => $summary['totalExpense'],
+            'netProfit' => $summary['netProfit'],
             'transactions' => $transactions,
             'isAdmin' => $isAdmin,
         ]);

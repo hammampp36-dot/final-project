@@ -56,25 +56,51 @@
                 </div>
 
                 @if ($isAutoGenerator)
-                    <form wire:submit="generateSchedules" class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <!-- Pilih Komoditas -->
-                            <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">Pilih Komoditas Tanaman</label>
-                                <select
-                                    wire:model.live="crop_id"
-                                    class="w-full text-sm rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
-                                >
-                                    @foreach ($crops as $c)
-                                        <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->estimated_harvest_days }} Hari Masa Panen)</option>
-                                    @endforeach
-                                </select>
-                                @error('crop_id') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                    <form wire:submit="generateSchedules" class="space-y-5">
+                        <!-- Pilih Komoditas Tanaman (Kartu Visual Katalog) -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-2">
+                                1. Pilih Komoditas Tanaman dari Katalog <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                @foreach ($crops as $c)
+                                    <label class="relative flex flex-col p-3.5 rounded-xl border-2 cursor-pointer transition hover:border-emerald-400 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50 {{ $crop_id == $c->id ? 'border-emerald-600 bg-emerald-50/50' : 'border-gray-200 bg-white' }}">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div>
+                                                <span class="text-[11px] font-semibold uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">
+                                                    {{ $c->category }}
+                                                </span>
+                                                <h4 class="font-bold text-gray-900 text-sm mt-1.5">{{ $c->name }}</h4>
+                                            </div>
+                                            <input
+                                                type="radio"
+                                                name="crop_id"
+                                                value="{{ $c->id }}"
+                                                wire:model.live="crop_id"
+                                                class="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-gray-300 mt-0.5 shrink-0"
+                                            />
+                                        </div>
+                                        <div class="mt-2 flex items-center text-xs font-semibold text-gray-700">
+                                            <svg class="h-3.5 w-3.5 text-amber-500 me-1 shrink-0" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Estimasi Panen: ~{{ $c->estimated_harvest_days }} Hari
+                                        </div>
+                                        @if ($c->planting_guide)
+                                            <p class="mt-1.5 text-[11px] text-gray-500 line-clamp-2">
+                                                {{ $c->planting_guide }}
+                                            </p>
+                                        @endif
+                                    </label>
+                                @endforeach
                             </div>
+                            @error('crop_id') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </div>
 
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <!-- Pilih Petak Lahan -->
                             <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">Tautkan ke Petak Lahan (Opsional)</label>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">2. Tautkan ke Petak Lahan (Opsional)</label>
                                 <select
                                     wire:model="land_id"
                                     class="w-full text-sm rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
@@ -85,11 +111,16 @@
                                     @endforeach
                                 </select>
                                 @error('land_id') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                @if ($lands->isEmpty())
+                                    <p class="mt-1 text-xs text-amber-600">
+                                        <span aria-hidden="true">💡</span> Belum ada lahan terdaftar. Anda tetap dapat membuat jadwal, atau <a href="{{ route('lands.index', ['create' => 1]) }}" class="underline font-semibold">daftarkan lahan terlebih dahulu</a>.
+                                    </p>
+                                @endif
                             </div>
 
                             <!-- Tanggal Mulai Tanam -->
                             <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Mulai Tanam / Semai</label>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">3. Tanggal Mulai Tanam / Semai</label>
                                 <input
                                     type="date"
                                     wire:model.live="planting_date"
@@ -177,6 +208,98 @@
                         </div>
                     </form>
                 @endif
+            </div>
+        @endif
+
+        <!-- Form Edit Jadwal -->
+        @if ($editingScheduleId)
+            <div class="bg-gradient-to-br from-amber-50/70 to-white border border-amber-200 rounded-2xl p-6 shadow-sm">
+                <h3 class="text-base font-bold text-gray-900 mb-1 flex items-center gap-2">
+                    <span aria-hidden="true">✏️</span> Edit Jadwal Aktivitas Tani
+                </h3>
+                <p class="text-xs text-gray-500 mb-4">
+                    Perbarui nama aktivitas, tanggal pelaksanaan, status, komoditas, atau petak lahan terkait.
+                </p>
+
+                <form wire:submit="updateSchedule" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Aktivitas</label>
+                            <input
+                                type="text"
+                                wire:model="edit_activity_name"
+                                class="w-full text-sm rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                            />
+                            @error('edit_activity_name') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Pelaksanaan</label>
+                            <input
+                                type="date"
+                                wire:model="edit_scheduled_date"
+                                class="w-full text-sm rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                            />
+                            @error('edit_scheduled_date') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Status</label>
+                            <select
+                                wire:model="edit_status"
+                                class="w-full text-sm rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                            >
+                                <option value="pending">Belum Selesai (Pending)</option>
+                                <option value="completed">Selesai (Completed)</option>
+                            </select>
+                            @error('edit_status') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Komoditas Tanaman</label>
+                            <select
+                                wire:model="edit_crop_id"
+                                class="w-full text-sm rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                            >
+                                <option value="">-- Umum --</option>
+                                @foreach ($crops as $c)
+                                    <option value="{{ $c->id }}">{{ $c->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('edit_crop_id') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Petak Lahan</label>
+                            <select
+                                wire:model="edit_land_id"
+                                class="w-full text-sm rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                            >
+                                <option value="">-- Tanpa Lahan Spesifik --</option>
+                                @foreach ($lands as $l)
+                                    <option value="{{ $l->id }}">{{ $l->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('edit_land_id') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-2">
+                        <button
+                            type="button"
+                            wire:click="cancelEdit"
+                            class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 bg-white border border-gray-300 rounded-xl"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                        >
+                            Simpan Perubahan Jadwal
+                        </button>
+                    </div>
+                </form>
             </div>
         @endif
 
@@ -293,7 +416,18 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button
+                                type="button"
+                                wire:click="editSchedule({{ $item->id }})"
+                                aria-label="Edit jadwal {{ $item->activity_name }}"
+                                class="p-2 text-gray-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition"
+                                title="Edit Agenda"
+                            >
+                                <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                            </button>
                             <button
                                 type="button"
                                 wire:click="deleteSchedule({{ $item->id }})"

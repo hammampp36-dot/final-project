@@ -8,6 +8,7 @@ use App\Models\Land;
 use App\Models\Schedule;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\TransactionService;
 use Carbon\Carbon;
 use Illuminate\View\View;
 
@@ -16,7 +17,7 @@ class AdminDashboardController extends Controller
     /**
      * Display the Executive Agricultural Dashboard for Admins.
      */
-    public function index(): View
+    public function index(TransactionService $transactionService): View
     {
         $today = Carbon::today()->format('Y-m-d');
 
@@ -25,16 +26,7 @@ class AdminDashboardController extends Controller
         $totalLands = Land::count();
         $totalCrops = Crop::count();
 
-        $transactionStats = Transaction::query()
-            ->selectRaw(
-                "COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as total_income,
-                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as total_expense"
-            )
-            ->first();
-
-        $totalIncome = (float) ($transactionStats->total_income ?? 0);
-        $totalExpense = (float) ($transactionStats->total_expense ?? 0);
-        $netProfit = $totalIncome - $totalExpense;
+        ['totalIncome' => $totalIncome, 'totalExpense' => $totalExpense, 'netProfit' => $netProfit] = $transactionService->summarize();
 
         $scheduleStats = Schedule::query()
             ->selectRaw(

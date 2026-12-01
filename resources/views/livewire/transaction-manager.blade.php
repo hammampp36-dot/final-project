@@ -21,6 +21,16 @@
         </div>
 
         <!-- Flash Notification -->
+        @if ($isAdmin)
+            <div class="rounded-xl bg-indigo-50 p-4 border border-indigo-200 text-indigo-900 text-xs flex items-start gap-3">
+                <span aria-hidden="true" class="text-base leading-none mt-0.5">🛡️</span>
+                <div>
+                    <strong class="font-bold">Mode Audit Administrator:</strong>
+                    Anda dapat memantau seluruh buku kas petani, mengekspor laporan CSV global, serta menghapus transaksi keliru (setiap penghapusan tercatat otomatis di log audit). Pencatatan transaksi kas baru hanya dilakukan melalui akun Petani.
+                </div>
+            </div>
+        @endif
+
         @if (session()->has('success'))
             <div class="rounded-xl bg-emerald-50 p-4 border border-emerald-200 flex items-center justify-between text-emerald-800 shadow-sm">
                 <div class="flex items-center gap-3">

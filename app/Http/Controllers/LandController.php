@@ -15,24 +15,11 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 class LandController extends Controller
 {
     /**
-     * Display a listing of user's lands.
+     * Redirect legacy create route to the unified Livewire LandManager UI.
      */
-    public function index(): View
+    public function create(): RedirectResponse
     {
-        $lands = Auth::user()->lands()
-            ->withCount('schedules')
-            ->latest()
-            ->paginate(9);
-
-        return view('lands.index', compact('lands'));
-    }
-
-    /**
-     * Show the form for creating a new land.
-     */
-    public function create(): View
-    {
-        return view('lands.create');
+        return redirect()->route('lands.index', ['create' => 1]);
     }
 
     /**

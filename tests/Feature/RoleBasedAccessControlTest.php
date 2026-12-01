@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Crop;
+use App\Models\Schedule;
 use App\Models\Transaction;
 use App\Models\User;
 
@@ -98,8 +99,33 @@ test('admin can view user list and global transactions export', function () {
     $admin = User::factory()->admin()->create();
     $farmer = User::factory()->user()->create();
 
+    Transaction::create([
+        'user_id' => $farmer->id,
+        'type' => 'income',
+        'category' => 'Penjualan Hasil Panen',
+        'amount' => 750000,
+        'transaction_date' => now()->format('Y-m-d'),
+        'description' => 'Panen cabai blok utara',
+    ]);
+
+    Schedule::create([
+        'user_id' => $farmer->id,
+        'activity_name' => 'Inspeksi Hama Kritis',
+        'scheduled_date' => now()->subDays(2)->format('Y-m-d'),
+        'status' => 'pending',
+    ]);
+
+    $this->actingAs($admin)->get(route('admin.dashboard'))
+        ->assertStatus(200)
+        ->assertSee('Inspeksi Hama Kritis')
+        ->assertSee('7. Scan & Inspeksi QR');
+
     $this->actingAs($admin)->get(route('admin.users.index'))->assertStatus(200)->assertSee($farmer->name);
-    $this->actingAs($admin)->get(route('admin.users.show', $farmer))->assertStatus(200);
+    $this->actingAs($admin)->get(route('admin.users.show', $farmer))
+        ->assertStatus(200)
+        ->assertSee('Riwayat Transaksi Keuangan')
+        ->assertSee('Panen cabai blok utara')
+        ->assertSee('Rp 750.000');
 
     $exportResponse = $this->actingAs($admin)->get(route('admin.transactions.export'));
     $exportResponse->assertStatus(200);

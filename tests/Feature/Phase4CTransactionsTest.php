@@ -5,16 +5,15 @@ use App\Models\Transaction;
 use App\Models\User;
 use Livewire\Livewire;
 
-test('transaction controller and livewire transaction manager share identical categories from config', function () {
+test('transaction create redirects to livewire transaction manager using identical categories from config', function () {
     $farmer = User::factory()->user()->create();
     $expectedCategories = config('agrismart.transaction_categories');
 
-    $controllerResponse = $this->actingAs($farmer)
+    $this->actingAs($farmer)
         ->get(route('transactions.create'))
-        ->assertOk();
+        ->assertRedirect(route('transactions.index', ['create' => 1]));
 
-    $controllerResponse->assertViewHas('incomeCategories', $expectedCategories['income']);
-    $controllerResponse->assertViewHas('expenseCategories', $expectedCategories['expense']);
+    expect(Transaction::categories())->toBe($expectedCategories);
 
     Livewire::actingAs($farmer)
         ->test(TransactionManager::class)

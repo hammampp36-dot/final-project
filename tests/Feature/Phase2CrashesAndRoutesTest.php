@@ -16,7 +16,9 @@ test('creating land via controller form renders cleanly across lands, schedules,
     $farmer = User::factory()->user()->create();
     $admin = User::factory()->admin()->create();
 
-    $this->actingAs($farmer)->get(route('lands.create'))->assertOk();
+    $this->actingAs($farmer)
+        ->get(route('lands.create'))
+        ->assertRedirect(route('lands.index', ['create' => 1]));
 
     $this->actingAs($farmer)->post(route('lands.store'), [
         'name' => 'Lahan Numerik Uji',

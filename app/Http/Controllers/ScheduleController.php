@@ -10,51 +10,21 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 
 class ScheduleController extends Controller
 {
     /**
-     * Display a listing of user's farming schedules.
+     * Redirect legacy create route to the unified Livewire ScheduleManager UI.
      */
-    public function index(Request $request): View
+    public function create(Request $request): RedirectResponse
     {
-        $today = today();
-        $query = Auth::user()->schedules()
-            ->with(['crop', 'land'])
-            ->orderBy('scheduled_date', 'asc');
+        $params = array_filter([
+            'create' => 1,
+            'crop_id' => $request->query('crop_id'),
+            'land_id' => $request->query('land_id'),
+        ], static fn (mixed $value): bool => $value !== null && $value !== '');
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->query('status'));
-        }
-
-        if ($request->query('timeframe') === 'today') {
-            $query->whereDate('scheduled_date', $today);
-        } elseif ($request->query('timeframe') === 'overdue') {
-            $query->where('status', 'pending')->whereDate('scheduled_date', '<', $today);
-        } elseif ($request->query('timeframe') === 'upcoming') {
-            $query->whereDate('scheduled_date', '>', $today);
-        }
-
-        $schedules = $query->paginate(15)->withQueryString();
-
-        $totalPending = Auth::user()->schedules()->where('status', 'pending')->count();
-        $totalCompleted = Auth::user()->schedules()->where('status', 'completed')->count();
-        $totalToday = Auth::user()->schedules()->whereDate('scheduled_date', $today)->count();
-        $totalOverdue = Auth::user()->schedules()->where('status', 'pending')->whereDate('scheduled_date', '<', $today)->count();
-
-        return view('schedules.index', compact('schedules', 'totalPending', 'totalCompleted', 'totalToday', 'totalOverdue'));
-    }
-
-    /**
-     * Show the form for creating a new smart schedule from crop catalog.
-     */
-    public function create(): View
-    {
-        $crops = Crop::cachedMasterList();
-        $lands = Auth::user()->lands()->orderBy('name')->get();
-
-        return view('schedules.create', compact('crops', 'lands'));
+        return redirect()->route('schedules.index', $params);
     }
 
     /**

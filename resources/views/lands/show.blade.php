@@ -99,10 +99,16 @@
                         </dl>
 
                         <div class="mt-8 pt-6 border-t border-gray-100 flex flex-wrap gap-3">
-                            <a href="{{ route('schedules.create') }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl transition inline-flex items-center">
+                            <a href="{{ route('schedules.index', ['create' => 1, 'land_id' => $land->id]) }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl transition inline-flex items-center">
                                 + Buat Jadwal Tanam di Lahan Ini
                             </a>
-                            <form action="{{ route('lands.destroy', $land) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus lahan ini?');">
+                            @php
+                                $scheduleCount = $land->schedules->count();
+                                $confirmDeleteLand = $scheduleCount > 0
+                                    ? "Peringatan: Lahan ini memiliki {$scheduleCount} jadwal tanam terkait. Lahan akan diarsipkan dari daftar aktif sementara riwayat jadwal tetap tersimpan. Lanjutkan menghapus?"
+                                    : 'Apakah Anda yakin ingin menghapus lahan ini?';
+                            @endphp
+                            <form action="{{ route('lands.destroy', $land) }}" method="POST" onsubmit="return confirm({{ \Illuminate\Support\Js::from($confirmDeleteLand) }});">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium text-sm rounded-xl transition">

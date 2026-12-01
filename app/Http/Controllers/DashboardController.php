@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\TransactionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -11,7 +12,7 @@ class DashboardController extends Controller
     /**
      * Display the main application dashboard with consolidated metrics.
      */
-    public function index(): View|RedirectResponse
+    public function index(TransactionService $transactionService): View|RedirectResponse
     {
         $user = Auth::user();
 
@@ -35,17 +36,7 @@ class DashboardController extends Controller
         $pendingSchedulesCount = (int) ($scheduleStats->pending_count ?? 0);
         $completedSchedulesCount = (int) ($scheduleStats->completed_count ?? 0);
 
-        // Conditional aggregate for transaction sums (replaces 2 SUM queries)
-        $transactionStats = $user->transactions()
-            ->selectRaw(
-                "COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as total_income,
-                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as total_expense"
-            )
-            ->first();
-
-        $totalIncome = (float) ($transactionStats->total_income ?? 0);
-        $totalExpense = (float) ($transactionStats->total_expense ?? 0);
-        $netProfit = $totalIncome - $totalExpense;
+        ['totalIncome' => $totalIncome, 'totalExpense' => $totalExpense, 'netProfit' => $netProfit] = $transactionService->summarize($user);
 
         $upcomingSchedules = $user->schedules()
             ->with(['crop', 'land'])

@@ -4,56 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Transaction;
+use App\Services\TransactionService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TransactionController extends Controller
 {
     /**
-     * Display a listing of financial transactions and summary cards.
+     * Redirect legacy create route to the unified Livewire TransactionManager UI.
      */
-    public function index(Request $request): View
+    public function create(): RedirectResponse
     {
-        $query = Auth::user()->transactions()->latest('transaction_date');
-
-        if ($request->filled('type')) {
-            $query->where('type', $request->query('type'));
-        }
-
-        $transactions = $query->paginate(15)->withQueryString();
-
-        $totalIncome = (float) Auth::user()->transactions()->where('type', 'income')->sum('amount');
-        $totalExpense = (float) Auth::user()->transactions()->where('type', 'expense')->sum('amount');
-        $netProfit = $totalIncome - $totalExpense;
-
-        return view('transactions.index', compact(
-            'transactions',
-            'totalIncome',
-            'totalExpense',
-            'netProfit'
-        ));
-    }
-
-    /**
-     * Show the form for recording a new transaction.
-     */
-    public function create(): View
-    {
-        $categories = Transaction::categories();
-        $incomeCategories = $categories['income'];
-        $expenseCategories = $categories['expense'];
-
-        return view('transactions.create', compact('incomeCategories', 'expenseCategories'));
+        return redirect()->route('transactions.index', ['create' => 1]);
     }
 
     /**
      * Store a newly created transaction in storage.
      */
-    public function store(StoreTransactionRequest $request): RedirectResponse
+    public function store(StoreTransactionRequest $request, TransactionService $transactionService): RedirectResponse
     {
-        Auth::user()->transactions()->create($request->validated());
+        $transactionService->record(Auth::user(), $request->validated());
 
         return redirect()->route('transactions.index')->with('success', 'Transaksi keuangan berhasil dicatat!');
     }
@@ -61,60 +32,28 @@ class TransactionController extends Controller
     /**
      * Export all user transactions to a CSV file.
      */
-    public function exportCsv()
+    public function exportCsv(TransactionService $transactionService): StreamedResponse
     {
         $transactions = Auth::user()->transactions()->latest('transaction_date')->get();
 
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="laporan-keuangan-agrismart-'.date('Y-m-d').'.csv"',
-        ];
-
-        $callback = function () use ($transactions) {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, ['ID', 'Tanggal', 'Tipe', 'Kategori', 'Nominal (Rp)', 'Keterangan']);
-
-            foreach ($transactions as $trx) {
-                fputcsv($handle, [
-                    $trx->id,
-                    $trx->transaction_date->format('Y-m-d'),
-                    $trx->type === 'income' ? 'Pemasukan' : 'Pengeluaran',
-                    $this->escapeCsvFormula($trx->category),
-                    $trx->amount,
-                    $this->escapeCsvFormula($trx->description ?: '-'),
-                ]);
-            }
-
-            fclose($handle);
-        };
-
-        return response()->stream($callback, 200, $headers);
-    }
-
-    /**
-     * Escape leading formula injection characters in CSV fields.
-     */
-    private function escapeCsvFormula(mixed $value): mixed
-    {
-        if (is_string($value) && preg_match('/^[=+\-@\t\r]/', $value)) {
-            return "'".$value;
-        }
-
-        return $value;
+        return $transactionService->exportCsv(
+            $transactions,
+            includeFarmerColumns: false,
+            filename: 'laporan-keuangan-agrismart-'.date('Y-m-d').'.csv'
+        );
     }
 
     /**
      * Remove the specified transaction from storage (Restricted to Admin).
      */
-    public function destroy(Transaction $transaction): RedirectResponse
+    public function destroy(Transaction $transaction, TransactionService $transactionService): RedirectResponse
     {
         // Petani biasa tidak boleh menghapus transaksi untuk menjaga integritas kas
         if (! Auth::user()->isAdmin()) {
             abort(403, 'Akses Ditolak: Petani tidak memiliki izin menghapus atau mengubah catatan keuangan yang telah tersimpan. Hubungi Administrator untuk perbaikan data kas.');
         }
 
-        $transaction->delete();
+        $transactionService->delete($transaction);
 
         return redirect()->route('transactions.index')->with('success', 'Catatan transaksi berhasil dihapus oleh administrator.');
     }

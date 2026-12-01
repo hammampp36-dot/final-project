@@ -1,11 +1,24 @@
 <div class="py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <!-- Header -->
-        <div class="pb-2 border-b border-gray-200">
-            <h2 class="font-bold text-2xl text-emerald-900 leading-tight">
-                <span aria-hidden="true">🧮</span> {{ __('Kalkulator Kebutuhan Tani Presisi') }}
-            </h2>
-            <p class="text-sm text-gray-600 mt-1">Hitung estimasi kebutuhan bibit, formula pupuk, dan potensi tonase hasil panen secara instan.</p>
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-2 border-b border-gray-200">
+            <div>
+                <h2 class="font-bold text-2xl text-emerald-900 leading-tight">
+                    <span aria-hidden="true">🧮</span> {{ __('Kalkulator Kebutuhan Tani Presisi') }}
+                </h2>
+                <p class="text-sm text-gray-600 mt-1">Hitung estimasi kebutuhan bibit, formula pupuk, dan potensi tonase hasil panen secara instan.</p>
+            </div>
+            @if (! Auth::user()?->isAdmin() && $selectedCropId)
+                <a
+                    href="{{ route('schedules.index', array_filter(['create' => 1, 'crop_id' => $selectedCropId, 'land_id' => $selectedLandId])) }}"
+                    class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition shrink-0"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    + Jadwalkan Tanam Ini
+                </a>
+            @endif
         </div>
 
         <!-- Form Parameter Real-Time -->
@@ -84,7 +97,7 @@
                         @foreach ($userLands as $land)
                             <button type="button"
                                     wire:click="setAreaFromLand({{ $land->id }})"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition">
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium {{ $selectedLandId === $land->id ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border-emerald-200' }} border transition">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 </svg>

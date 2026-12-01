@@ -73,18 +73,18 @@ test('profile page renders delete-account modal with livewire bundled alpine', f
         ->assertSee('livewire.js', false);
 });
 
-test('transaction create page renders alpine category selector with livewire bundled alpine', function () {
+test('transaction livewire page renders reactive category selector with livewire bundled alpine', function () {
     $farmer = User::factory()->user()->create();
 
     $this->actingAs($farmer)
-        ->get(route('transactions.create'))
+        ->get(route('transactions.index', ['create' => 1]))
         ->assertOk()
-        ->assertSee('incomeList', false)
-        ->assertSee('expenseList', false)
+        ->assertSee('wire:model.live="type"', false)
+        ->assertSee('Pembelian Pupuk &amp; Obat', false)
         ->assertSee('livewire.js', false);
 });
 
-test('schedule create page renders tailwind v3 has-[:checked] radio cards', function () {
+test('schedule livewire page renders tailwind v3 has-[:checked] radio crop cards', function () {
     $farmer = User::factory()->user()->create();
     Crop::firstOrCreate(
         ['name' => 'Cabai Merah'],
@@ -92,7 +92,7 @@ test('schedule create page renders tailwind v3 has-[:checked] radio cards', func
     );
 
     $this->actingAs($farmer)
-        ->get(route('schedules.create'))
+        ->get(route('schedules.index', ['create' => 1]))
         ->assertOk()
         ->assertSee('has-[:checked]:border-emerald-600', false)
         ->assertSee('livewire.js', false);

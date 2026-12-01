@@ -68,14 +68,15 @@
             </div>
         </div>
 
-        <!-- Livewire Form: Tambah Petak Lahan -->
-        @if ($showCreateForm && !$isAdmin)
+        <!-- Livewire Form: Tambah / Edit Petak Lahan -->
+        @if ($showCreateForm && (!$isAdmin || $editingLandId !== null))
             <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-6 shadow-sm">
                 <h3 class="text-lg font-bold text-emerald-900 mb-1 flex items-center gap-2">
-                    <span aria-hidden="true">🌱</span> Pendaftaran Petak Lahan &amp; Generate QR Otomatis
+                    <span aria-hidden="true">{{ $editingLandId ? '✏️' : '🌱' }}</span>
+                    {{ $editingLandId ? 'Edit Data Petak Lahan' : 'Pendaftaran Petak Lahan & Generate QR Otomatis' }}
                 </h3>
                 <p class="text-xs text-emerald-700 mb-5">
-                    Isi rincian lahan di bawah. Kode QR digital unik akan langsung digenerate secara otomatis oleh sistem saat data disimpan.
+                    {{ $editingLandId ? 'Perbarui nama, luas lahan (m²), atau lokasi petak lahan. Kode QR digital lahan tetap dipertahankan.' : 'Isi rincian lahan di bawah. Kode QR digital unik akan langsung digenerate secara otomatis oleh sistem saat data disimpan.' }}
                 </p>
 
                 <form wire:submit="saveLand" class="space-y-4">
@@ -98,6 +99,7 @@
                             <input
                                 type="number"
                                 step="0.01"
+                                min="1"
                                 wire:model="area_size"
                                 placeholder="Contoh: 1500"
                                 class="w-full text-sm rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
@@ -121,7 +123,7 @@
                     <div class="flex justify-end gap-3 pt-3">
                         <button
                             type="button"
-                            wire:click="toggleCreateForm"
+                            wire:click="cancelForm"
                             class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 bg-white border border-gray-300 rounded-xl"
                         >
                             Batal
@@ -130,7 +132,7 @@
                             type="submit"
                             class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
                         >
-                            <span wire:loading.remove wire:target="saveLand">Simpan & Terbitkan QR Code</span>
+                            <span wire:loading.remove wire:target="saveLand">{{ $editingLandId ? 'Simpan Perubahan Lahan' : 'Simpan & Terbitkan QR Code' }}</span>
                             <span wire:loading wire:target="saveLand" class="flex items-center gap-2">
                                 <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                                 Menyimpan...
@@ -210,24 +212,48 @@
                             </div>
                         </div>
 
-                        <div class="px-5 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs">
-                            <a
-                                href="{{ route('lands.qr-download', $land) }}"
-                                class="text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1"
-                            >
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                </svg>
-                                Unduh SVG
-                            </a>
+                        <div class="px-5 py-3 bg-gray-50 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-3">
+                                <a
+                                    href="{{ route('lands.qr-download', $land) }}"
+                                    class="text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1"
+                                >
+                                    <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>
+                                    Unduh SVG
+                                </a>
+                                <a
+                                    href="{{ route('lands.show', $land) }}"
+                                    class="text-gray-600 hover:text-gray-900 font-semibold"
+                                >
+                                    Detail
+                                </a>
+                            </div>
 
-                            <button
-                                wire:click="deleteLand({{ $land->id }})"
-                                wire:confirm="Yakin ingin menghapus petak lahan '{{ $land->name }}'? Seluruh riwayat jadwal yang tertaut akan ikut terhapus."
-                                class="text-rose-600 hover:text-rose-800 font-medium"
-                            >
-                                Hapus
-                            </button>
+                            <div class="flex items-center gap-3">
+                                <button
+                                    type="button"
+                                    wire:click="editLand({{ $land->id }})"
+                                    class="text-indigo-600 hover:text-indigo-800 font-semibold"
+                                >
+                                    Edit
+                                </button>
+
+                                @php
+                                    $deleteConfirm = $land->schedules_count > 0
+                                        ? "Peringatan: Petak lahan '{$land->name}' terhubung dengan {$land->schedules_count} jadwal tanam terkait. Lahan akan diarsipkan dari daftar aktif, sementara riwayat jadwal tetap tersimpan. Yakin ingin menghapus lahan ini?"
+                                        : "Yakin ingin menghapus petak lahan '{$land->name}'? Jadwal terkait (jika ada) akan tetap tersimpan sebagai arsip.";
+                                @endphp
+                                <button
+                                    type="button"
+                                    wire:click="deleteLand({{ $land->id }})"
+                                    wire:confirm="{{ $deleteConfirm }}"
+                                    class="text-rose-600 hover:text-rose-800 font-medium"
+                                >
+                                    Hapus
+                                </button>
+                            </div>
                         </div>
                     </div>
                 @endforeach
