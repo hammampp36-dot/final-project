@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-white border-b {{ Auth::user()->isAdmin() ? 'border-indigo-100 shadow-xs' : 'border-emerald-100 shadow-xs' }}">
+<nav x-data="{ open: false }" class="bg-white border-b {{ Auth::user()->isAdmin() ? 'border-indigo-100 shadow-sm' : 'border-emerald-100 shadow-sm' }}">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
@@ -11,7 +11,7 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-5 {{ Auth::user()->isAdmin() ? 'lg:-my-px lg:ms-8 lg:flex' : 'sm:-my-px sm:ms-8 sm:flex' }} items-center">
+                <div class="hidden lg:space-x-3 xl:space-x-5 lg:-my-px lg:ms-5 xl:ms-8 lg:flex items-center">
                     @if (Auth::user()->isAdmin())
                         <!-- MENU KHUSUS ROLE ADMIN -->
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
@@ -71,14 +71,14 @@
             </div>
 
             <!-- Settings Dropdown & Role Badge -->
-            <div class="hidden {{ Auth::user()->isAdmin() ? 'lg:flex lg:items-center lg:ms-6' : 'sm:flex sm:items-center sm:ms-6' }} gap-3">
+            <div class="hidden lg:flex lg:items-center lg:ms-4 xl:ms-6 gap-2 xl:gap-3 shrink-0">
                 <!-- Role Badge -->
                 @if (Auth::user()->isAdmin())
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                    <span class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap">
                         🛡️ Administrator
                     </span>
                 @else
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    <span class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
                         👨‍🌾 Petani Mitra
                     </span>
                 @endif
@@ -86,8 +86,8 @@
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center px-3 py-2 border {{ Auth::user()->isAdmin() ? 'border-indigo-200 text-indigo-900 bg-indigo-50 hover:bg-indigo-100' : 'border-emerald-200 text-emerald-800 bg-emerald-50 hover:bg-emerald-100' }} text-sm leading-4 font-semibold rounded-xl focus:outline-none transition ease-in-out duration-150">
-                            <div class="w-2 h-2 rounded-full {{ Auth::user()->isAdmin() ? 'bg-indigo-600' : 'bg-emerald-500' }} me-2"></div>
-                            <div>{{ Auth::user()->name }}</div>
+                            <div class="w-2 h-2 rounded-full {{ Auth::user()->isAdmin() ? 'bg-indigo-600' : 'bg-emerald-500' }} me-2 shrink-0"></div>
+                            <div class="max-w-[120px] xl:max-w-[180px] truncate">{{ Auth::user()->name }}</div>
 
                             <div class="ms-1.5">
                                 <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -121,7 +121,7 @@
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center {{ Auth::user()->isAdmin() ? 'lg:hidden' : 'sm:hidden' }}">
+            <div class="-me-2 flex items-center lg:hidden">
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md {{ Auth::user()->isAdmin() ? 'text-indigo-600 hover:bg-indigo-50' : 'text-emerald-600 hover:bg-emerald-50' }} focus:outline-none transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -133,7 +133,7 @@
     </div>
 
     <!-- Responsive Mobile Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden {{ Auth::user()->isAdmin() ? 'lg:hidden' : 'sm:hidden' }}">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden">
         <div class="pt-2 pb-3 space-y-1">
             @if (Auth::user()->isAdmin())
                 <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">

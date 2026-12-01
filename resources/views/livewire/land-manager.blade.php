@@ -12,7 +12,7 @@
             </div>
             @if (!$isAdmin)
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('lands.scan') }}" class="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 border border-emerald-200 text-emerald-800 font-semibold text-xs rounded-xl shadow-2xs transition">
+                    <a href="{{ route('lands.scan') }}" class="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 border border-emerald-200 text-emerald-800 font-semibold text-xs rounded-xl shadow-sm transition">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                         </svg>
@@ -24,7 +24,7 @@
 
         <!-- Flash Notification -->
         @if (session()->has('success'))
-            <div class="rounded-xl bg-emerald-50 p-4 border border-emerald-200 flex items-center justify-between text-emerald-800 shadow-xs">
+            <div class="rounded-xl bg-emerald-50 p-4 border border-emerald-200 flex items-center justify-between text-emerald-800 shadow-sm">
                 <div class="flex items-center gap-3">
                     <svg class="h-5 w-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -36,13 +36,13 @@
         @endif
 
         <!-- Action Bar & Controls -->
-        <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex-1 relative">
                 <input
                     type="text"
                     wire:model.live.debounce.300ms="search"
                     placeholder="Cari lahan berdasarkan nama, lokasi, atau kode QR..."
-                    class="w-full rounded-xl border-gray-300 pl-10 pr-4 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500 shadow-xs"
+                    class="w-full rounded-xl border-gray-300 pl-10 pr-4 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500 shadow-sm"
                 />
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -55,7 +55,7 @@
                 @if (!$isAdmin)
                     <button
                         wire:click="toggleCreateForm"
-                        class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition"
+                        class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
                     >
                         <svg class="w-4 h-4 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -126,7 +126,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition"
+                            class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
                         >
                             <span wire:loading.remove wire:target="saveLand">Simpan & Terbitkan QR Code</span>
                             <span wire:loading wire:target="saveLand" class="flex items-center gap-2">
@@ -159,7 +159,7 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($lands as $land)
-                    <div class="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
                         <div class="p-5">
                             <div class="flex items-start justify-between gap-3 mb-3">
                                 <div>
@@ -197,7 +197,7 @@
                                 </div>
                                 <button
                                     wire:click="showQr({{ $land->id }})"
-                                    class="p-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg shadow-2xs transition text-xs font-semibold flex items-center gap-1"
+                                    class="p-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg shadow-sm transition text-xs font-semibold flex items-center gap-1"
                                     title="Lihat & Scan QR Code"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -238,7 +238,7 @@
 
         <!-- QR Code Preview Modal -->
         @if ($selectedLand)
-            <div class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
                 <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl border border-gray-100">
                     <div class="flex justify-between items-center mb-4">
                         <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Kartu Lahan Digital</span>
@@ -258,7 +258,7 @@
                     <div class="flex gap-2">
                         <a
                             href="{{ route('lands.qr-download', $selectedLand) }}"
-                            class="flex-1 py-2 px-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition shadow-xs text-center"
+                            class="flex-1 py-2 px-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition shadow-sm text-center"
                         >
                             Unduh File QR SVG
                         </a>

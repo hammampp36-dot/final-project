@@ -9,7 +9,7 @@
         </div>
 
         <!-- Form Parameter Real-Time -->
-        <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6 sm:p-8">
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
                     <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1.5">
@@ -35,7 +35,7 @@
                     </label>
                     <select id="selectedCropId"
                             wire:model.live="selectedCropId"
-                            class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm">
+                            class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm">
                         @foreach ($crops as $crop)
                             <option value="{{ $crop->id }}">
                                 {{ $crop->name }} (Estimasi {{ $crop->estimated_harvest_days }} Hari) - [{{ $crop->category }}]
@@ -50,7 +50,7 @@
                     <label for="areaM2" class="block text-sm font-semibold text-gray-900 mb-1">
                         Luas Lahan (Meter Persegi / m²)
                     </label>
-                    <div class="relative rounded-xl shadow-2xs">
+                    <div class="relative rounded-xl shadow-sm">
                         <input type="number"
                                id="areaM2"
                                step="50"
@@ -101,7 +101,7 @@
                 </div>
                 <!-- Rangkuman Lahan & Panen -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5">
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                         <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Kebutuhan Bibit</span>
                         <div class="text-xl font-black text-emerald-700 mt-1">
                             {{ $calculation['seeds'] }}
@@ -109,7 +109,7 @@
                         <span class="text-[11px] text-gray-500 mt-0.5 block">Kerapatan tanam ideal</span>
                     </div>
 
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5">
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                         <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Potensi Panen</span>
                         <div class="text-xl font-black text-amber-600 mt-1">
                             {{ $calculation['harvest_yield'] }}
@@ -117,7 +117,7 @@
                         <span class="text-[11px] text-gray-500 mt-0.5 block">Estimasi {{ $calculation['harvest_days'] }} Hari</span>
                     </div>
 
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5">
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                         <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Total Pupuk Kimia</span>
                         <div class="text-xl font-black text-blue-600 mt-1">
                             {{ $calculation['urea_kg'] + $calculation['npk_kg'] }} Kg
@@ -125,7 +125,7 @@
                         <span class="text-[11px] text-gray-500 mt-0.5 block">Urea + NPK Phonska</span>
                     </div>
 
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5">
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                         <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Pupuk Kandang/Organik</span>
                         <div class="text-xl font-black text-lime-700 mt-1">
                             {{ $calculation['organik_kg'] }} Kg
@@ -135,7 +135,7 @@
                 </div>
 
                 <!-- Rincian Formula Pemupukan -->
-                <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6">
+                <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
                     <h3 class="font-bold text-base text-gray-900 mb-4 flex items-center gap-2">
                         <span>🧪</span> Rincian Rekomendasi Pemupukan untuk {{ number_format($calculation['area'], 0) }} m²
                     </h3>

@@ -10,7 +10,7 @@
                 </p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('schedules.create') }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-xs transition inline-flex items-center">
+                <a href="{{ route('schedules.create') }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
@@ -39,7 +39,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
 
                 <!-- Total Lahan -->
-                <a href="{{ route('lands.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 transition flex items-center justify-between group">
+                <a href="{{ route('lands.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:border-emerald-300 transition flex items-center justify-between group">
                     <div>
                         <span class="text-xs font-semibold uppercase text-gray-400">Lahan Terdaftar</span>
                         <div class="text-2xl font-black text-gray-900 mt-1">{{ $totalLands }} Plot</div>
@@ -55,7 +55,7 @@
                 </a>
 
                 <!-- Jadwal Aktif -->
-                <a href="{{ route('schedules.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-amber-300 transition flex items-center justify-between group">
+                <a href="{{ route('schedules.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:border-amber-300 transition flex items-center justify-between group">
                     <div>
                         <span class="text-xs font-semibold uppercase text-gray-400">Jadwal Menunggu</span>
                         <div class="text-2xl font-black text-amber-600 mt-1">{{ $pendingSchedulesCount }} Agenda</div>
@@ -71,7 +71,7 @@
                 </a>
 
                 <!-- Total Pemasukan -->
-                <a href="{{ route('transactions.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 transition flex items-center justify-between group">
+                <a href="{{ route('transactions.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:border-emerald-300 transition flex items-center justify-between group">
                     <div>
                         <span class="text-xs font-semibold uppercase text-gray-400">Total Pemasukan</span>
                         <div class="text-xl font-black text-emerald-700 mt-1">Rp {{ number_format($totalIncome, 0, ',', '.') }}</div>
@@ -87,7 +87,7 @@
                 </a>
 
                 <!-- Saldo Bersih / Profit -->
-                <a href="{{ route('transactions.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-teal-300 transition flex items-center justify-between group">
+                <a href="{{ route('transactions.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:border-teal-300 transition flex items-center justify-between group">
                     <div>
                         <span class="text-xs font-semibold uppercase text-gray-400">Saldo Kas Bersih</span>
                         <div class="text-xl font-black {{ $netProfit >= 0 ? 'text-teal-700' : 'text-rose-600' }} mt-1">
@@ -110,9 +110,9 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
                 <!-- 1. Form Input Lahan & QR -->
-                <div class="bg-gradient-to-br from-white to-emerald-50/50 p-6 rounded-2xl border border-emerald-100 shadow-xs flex flex-col justify-between">
+                <div class="bg-gradient-to-br from-white to-emerald-50/50 p-6 rounded-2xl border border-emerald-100 shadow-sm flex flex-col justify-between">
                     <div>
-                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold mb-4 shadow-xs">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold mb-4 shadow-sm">
                             1
                         </div>
                         <h3 class="font-bold text-gray-900 text-lg">Pendaftaran Lahan & QR</h3>
@@ -121,7 +121,7 @@
                         </p>
                     </div>
                     <div class="mt-6 flex items-center gap-2">
-                        <a href="{{ route('lands.create') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
+                        <a href="{{ route('lands.create') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             + Tambah Lahan
                         </a>
                         <a href="{{ route('lands.index') }}" class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl transition">
@@ -131,9 +131,9 @@
                 </div>
 
                 <!-- 2. Katalog & Jadwal Smart -->
-                <div class="bg-gradient-to-br from-white to-blue-50/50 p-6 rounded-2xl border border-blue-100 shadow-xs flex flex-col justify-between">
+                <div class="bg-gradient-to-br from-white to-blue-50/50 p-6 rounded-2xl border border-blue-100 shadow-sm flex flex-col justify-between">
                     <div>
-                        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold mb-4 shadow-xs">
+                        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold mb-4 shadow-sm">
                             2
                         </div>
                         <h3 class="font-bold text-gray-900 text-lg">Katalog & Rekomendasi Jadwal</h3>
@@ -142,7 +142,7 @@
                         </p>
                     </div>
                     <div class="mt-6 flex items-center gap-2">
-                        <a href="{{ route('schedules.create') }}" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
+                        <a href="{{ route('schedules.create') }}" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             + Generate Jadwal
                         </a>
                         <a href="{{ route('schedules.index') }}" class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl transition">
@@ -152,9 +152,9 @@
                 </div>
 
                 <!-- 3. Pencatatan Keuangan -->
-                <div class="bg-gradient-to-br from-white to-teal-50/50 p-6 rounded-2xl border border-teal-100 shadow-xs flex flex-col justify-between">
+                <div class="bg-gradient-to-br from-white to-teal-50/50 p-6 rounded-2xl border border-teal-100 shadow-sm flex flex-col justify-between">
                     <div>
-                        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold mb-4 shadow-xs">
+                        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold mb-4 shadow-sm">
                             3
                         </div>
                         <h3 class="font-bold text-gray-900 text-lg">Arus Kas & Net Profit</h3>
@@ -163,7 +163,7 @@
                         </p>
                     </div>
                     <div class="mt-6 flex items-center gap-2">
-                        <a href="{{ route('transactions.create') }}" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
+                        <a href="{{ route('transactions.create') }}" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             + Catat Kas
                         </a>
                         <a href="{{ route('transactions.index') }}" class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl transition">
@@ -178,7 +178,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
                 <!-- Agenda Terdekat (2 Kolom) -->
-                <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-xs p-6">
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                     <div class="flex items-center justify-between mb-5">
                         <h3 class="font-bold text-lg text-gray-900 flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
@@ -229,7 +229,7 @@
                 <div class="space-y-6">
 
                     <!-- Lahan Terdaftar Preview -->
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-6">
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                         <div class="flex items-center justify-between mb-4">
                             <h4 class="font-bold text-gray-900 text-sm uppercase tracking-wider">Lahan Anda</h4>
                             <a href="{{ route('lands.index') }}" class="text-xs text-emerald-600 font-semibold hover:underline">Kelola</a>
@@ -243,7 +243,7 @@
                                     <div class="p-3 bg-gray-50 rounded-xl flex items-center justify-between">
                                         <div>
                                             <div class="font-bold text-gray-800 text-xs">{{ $land->name }}</div>
-                                            <div class="text-2xs text-gray-500 mt-0.5">{{ $land->formatted_area_size }} &bull; {{ Str::limit($land->location, 20) }}</div>
+                                            <div class="text-[11px] text-gray-500 mt-0.5">{{ $land->formatted_area_size }} &bull; {{ Str::limit($land->location, 20) }}</div>
                                         </div>
                                         <div class="p-1 bg-white border border-gray-200 rounded shrink-0">
                                             {!! SimpleSoftwareIO\QrCode\Facades\QrCode::size(36)->generate($land->qr_code_text) !!}
@@ -255,7 +255,7 @@
                     </div>
 
                     <!-- Transaksi Terbaru Preview -->
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-6">
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                         <div class="flex items-center justify-between mb-4">
                             <h4 class="font-bold text-gray-900 text-sm uppercase tracking-wider">Transaksi Terakhir</h4>
                             <a href="{{ route('transactions.index') }}" class="text-xs text-emerald-600 font-semibold hover:underline">Semua</a>
@@ -269,7 +269,7 @@
                                     <div class="flex items-center justify-between text-xs py-1.5 border-b border-gray-50 last:border-none">
                                         <div>
                                             <div class="font-semibold text-gray-800">{{ $trx->category }}</div>
-                                            <div class="text-2xs text-gray-400">{{ $trx->transaction_date->translatedFormat('d M') }}</div>
+                                            <div class="text-[11px] text-gray-400">{{ $trx->transaction_date->translatedFormat('d M') }}</div>
                                         </div>
                                         <div class="font-bold {{ $trx->type === 'income' ? 'text-emerald-600' : 'text-rose-600' }}">
                                             {{ $trx->type === 'income' ? '+' : '-' }} Rp {{ number_format($trx->amount, 0, ',', '.') }}

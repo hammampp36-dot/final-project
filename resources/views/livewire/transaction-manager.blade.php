@@ -11,7 +11,7 @@
                 </p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ $isAdmin ? route('admin.transactions.export') : route('transactions.export') }}" class="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 border border-emerald-200 text-emerald-800 font-semibold text-xs rounded-xl shadow-2xs transition">
+                <a href="{{ $isAdmin ? route('admin.transactions.export') : route('transactions.export') }}" class="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 border border-emerald-200 text-emerald-800 font-semibold text-xs rounded-xl shadow-sm transition">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
@@ -22,7 +22,7 @@
 
         <!-- Flash Notification -->
         @if (session()->has('success'))
-            <div class="rounded-xl bg-emerald-50 p-4 border border-emerald-200 flex items-center justify-between text-emerald-800 shadow-xs">
+            <div class="rounded-xl bg-emerald-50 p-4 border border-emerald-200 flex items-center justify-between text-emerald-800 shadow-sm">
                 <div class="flex items-center gap-3">
                     <svg class="h-5 w-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -36,7 +36,7 @@
         <!-- 3 Real-Time KPI Cards (Dynamic Updates via Livewire) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <!-- Pemasukan -->
-            <div class="bg-white rounded-2xl p-5 shadow-xs border border-emerald-100 flex items-center gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-100 flex items-center gap-4">
                 <div class="p-3 bg-emerald-100 text-emerald-700 rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12" />
@@ -51,7 +51,7 @@
             </div>
 
             <!-- Pengeluaran -->
-            <div class="bg-white rounded-2xl p-5 shadow-xs border border-rose-100 flex items-center gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-100 flex items-center gap-4">
                 <div class="p-3 bg-rose-100 text-rose-700 rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6" />
@@ -66,7 +66,7 @@
             </div>
 
             <!-- Saldo Bersih (Net Profit) -->
-            <div class="bg-white rounded-2xl p-5 shadow-xs border {{ $netProfit >= 0 ? 'border-teal-100 bg-gradient-to-br from-teal-50/50 to-white' : 'border-amber-100 bg-gradient-to-br from-amber-50/50 to-white' }} flex items-center gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border {{ $netProfit >= 0 ? 'border-teal-100 bg-gradient-to-br from-teal-50/50 to-white' : 'border-amber-100 bg-gradient-to-br from-amber-50/50 to-white' }} flex items-center gap-4">
                 <div class="p-3 {{ $netProfit >= 0 ? 'bg-teal-100 text-teal-700' : 'bg-amber-100 text-amber-700' }} rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -82,44 +82,46 @@
         </div>
 
         <!-- Action & Filter Bar -->
-        <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <!-- Filter Pills -->
             <div class="flex items-center gap-2">
                 <button
                     wire:click="$set('filterType', 'all')"
-                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'all' ? 'bg-gray-900 text-white shadow-2xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'all' ? 'bg-gray-900 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
                 >
                     Semua Transaksi
                 </button>
                 <button
                     wire:click="$set('filterType', 'income')"
-                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'income' ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'income' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}"
                 >
                     Pemasukan
                 </button>
                 <button
                     wire:click="$set('filterType', 'expense')"
-                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'expense' ? 'bg-rose-600 text-white shadow-2xs' : 'bg-rose-50 text-rose-700 hover:bg-rose-100' }}"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'expense' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-700 hover:bg-rose-100' }}"
                 >
                     Pengeluaran
                 </button>
             </div>
 
-            <div class="flex items-center gap-3">
-                <button
-                    wire:click="toggleForm"
-                    class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition"
-                >
-                    <svg class="w-3.5 h-3.5 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                    </svg>
-                    {{ $showForm ? 'Tutup Formulir' : '+ Catat Transaksi Baru' }}
-                </button>
-            </div>
+            @if (!$isAdmin)
+                <div class="flex items-center gap-3">
+                    <button
+                        wire:click="toggleForm"
+                        class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                    >
+                        <svg class="w-3.5 h-3.5 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                        </svg>
+                        {{ $showForm ? 'Tutup Formulir' : '+ Catat Transaksi Baru' }}
+                    </button>
+                </div>
+            @endif
         </div>
 
         <!-- Livewire Form: Catat Transaksi -->
-        @if ($showForm)
+        @if ($showForm && !$isAdmin)
             <div class="bg-gradient-to-br from-emerald-50/60 to-white border border-emerald-200 rounded-2xl p-6 shadow-sm">
                 <h3 class="text-base font-bold text-gray-900 mb-1 flex items-center gap-2">
                     <span>💰</span> Catat Transaksi Keuangan Tani
@@ -203,7 +205,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="inline-flex items-center px-6 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition"
+                            class="inline-flex items-center px-6 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
                         >
                             <span wire:loading.remove wire:target="saveTransaction">Simpan Pembukuan Kas</span>
                             <span wire:loading wire:target="saveTransaction" class="flex items-center gap-2">
@@ -226,7 +228,7 @@
                 </p>
             </div>
         @else
-            <div class="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>

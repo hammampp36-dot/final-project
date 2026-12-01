@@ -12,7 +12,7 @@
 
         <!-- Flash Notification -->
         @if (session()->has('success'))
-            <div class="rounded-xl bg-emerald-50 p-4 border border-emerald-200 flex items-center justify-between text-emerald-800 shadow-xs">
+            <div class="rounded-xl bg-emerald-50 p-4 border border-emerald-200 flex items-center justify-between text-emerald-800 shadow-sm">
                 <div class="flex items-center gap-3">
                     <svg class="h-5 w-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -24,14 +24,14 @@
         @endif
 
         <!-- Controls & Search Bar -->
-        <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <!-- Search Input -->
             <div class="flex-1 relative">
                 <input
                     type="text"
                     wire:model.live.debounce.300ms="search"
                     placeholder="Cari tanaman berdasarkan nama atau panduan..."
-                    class="w-full rounded-xl border-gray-300 pl-10 pr-4 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500 shadow-xs"
+                    class="w-full rounded-xl border-gray-300 pl-10 pr-4 py-2 text-sm focus:border-emerald-500 focus:ring-emerald-500 shadow-sm"
                 />
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,7 +44,7 @@
             <div class="flex items-center gap-3">
                 <select
                     wire:model.live="selectedCategory"
-                    class="rounded-xl border-gray-300 py-2 text-xs font-semibold focus:border-emerald-500 focus:ring-emerald-500 shadow-xs"
+                    class="rounded-xl border-gray-300 py-2 text-xs font-semibold focus:border-emerald-500 focus:ring-emerald-500 shadow-sm"
                 >
                     <option value="all">Semua Kategori</option>
                     @foreach ($categories as $cat)
@@ -55,7 +55,7 @@
                 @if ($isAdmin)
                     <button
                         wire:click="toggleForm"
-                        class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition"
+                        class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition"
                     >
                         <svg class="w-3.5 h-3.5 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -133,7 +133,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="inline-flex items-center px-6 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition"
+                            class="inline-flex items-center px-6 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition"
                         >
                             {{ $editingCropId ? 'Perbarui Data Komoditas' : 'Simpan ke Master Katalog' }}
                         </button>
@@ -154,7 +154,7 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($crops as $crop)
-                    <div class="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
                         <div class="p-5">
                             <div class="flex items-start justify-between gap-3 mb-2">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
@@ -211,7 +211,7 @@
 
         <!-- Panduan Modal -->
         @if ($viewingCrop)
-            <div class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
                 <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-gray-100">
                     <div class="flex justify-between items-start mb-4">
                         <div>

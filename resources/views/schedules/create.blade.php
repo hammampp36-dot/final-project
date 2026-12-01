@@ -17,12 +17,12 @@
 
     <div class="py-8">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div class="p-6 sm:p-8">
 
                     <!-- How it works banner -->
                     <div class="mb-8 p-4 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 flex items-start gap-4">
-                        <div class="p-3 bg-emerald-600 text-white rounded-xl shrink-0 shadow-xs">
+                        <div class="p-3 bg-emerald-600 text-white rounded-xl shrink-0 shadow-sm">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
@@ -88,7 +88,7 @@
                             </label>
                             <select id="land_id"
                                     name="land_id"
-                                    class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm">
+                                    class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm">
                                 <option value="">-- Tanpa Spesifikasi Lahan Tertentu --</option>
                                 @foreach ($lands as $land)
                                     <option value="{{ $land->id }}" {{ old('land_id') == $land->id ? 'selected' : '' }}>
@@ -115,7 +115,7 @@
                                    id="planting_date"
                                    name="planting_date"
                                    value="{{ old('planting_date', date('Y-m-d')) }}"
-                                   class="w-full sm:w-72 rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm @error('planting_date') border-rose-500 @enderror"
+                                   class="w-full sm:w-72 rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm @error('planting_date') border-rose-500 @enderror"
                                    required>
                             @error('planting_date')
                                 <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
@@ -128,7 +128,7 @@
                             <a href="{{ route('schedules.index') }}" class="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold transition">
                                 Batal
                             </a>
-                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition flex items-center gap-2">
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                                 </svg>

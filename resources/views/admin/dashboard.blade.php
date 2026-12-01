@@ -16,13 +16,13 @@
                 </p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('admin.crops.create') }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition inline-flex items-center gap-1.5">
+                <a href="{{ route('admin.crops.create') }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-1.5">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
                     + Tambah Master Tanaman
                 </a>
-                <a href="{{ route('admin.transactions.export') }}" class="px-4 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl shadow-2xs transition inline-flex items-center gap-1.5">
+                <a href="{{ route('admin.transactions.export') }}" class="px-4 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-1.5">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
@@ -51,7 +51,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
 
                 <!-- Total Petani -->
-                <a href="{{ route('admin.users.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-indigo-300 transition flex items-center justify-between group">
+                <a href="{{ route('admin.users.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:border-indigo-300 transition flex items-center justify-between group">
                     <div>
                         <span class="text-xs font-semibold uppercase text-gray-400">Total Petani Mitra</span>
                         <div class="text-2xl font-black text-gray-900 mt-1">{{ $totalFarmers }} Petani</div>
@@ -67,7 +67,7 @@
                 </a>
 
                 <!-- Total Lahan Nasional -->
-                <a href="{{ route('admin.lands.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 transition flex items-center justify-between group">
+                <a href="{{ route('admin.lands.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:border-emerald-300 transition flex items-center justify-between group">
                     <div>
                         <span class="text-xs font-semibold uppercase text-gray-400">Total Petak Lahan</span>
                         <div class="text-2xl font-black text-emerald-800 mt-1">{{ $totalLands }} Plot</div>
@@ -83,7 +83,7 @@
                 </a>
 
                 <!-- Saldo Kas Global -->
-                <a href="{{ route('admin.transactions.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-teal-300 transition flex items-center justify-between group">
+                <a href="{{ route('admin.transactions.index') }}" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:border-teal-300 transition flex items-center justify-between group">
                     <div>
                         <span class="text-xs font-semibold uppercase text-gray-400">Kas Bersih Global</span>
                         <div class="text-xl font-black {{ $netProfit >= 0 ? 'text-teal-700' : 'text-rose-600' }} mt-1">
@@ -101,7 +101,7 @@
                 </a>
 
                 <!-- Agenda Kritis / Overdue Global -->
-                <a href="{{ route('admin.schedules.index', ['timeframe' => 'overdue']) }}" class="bg-white p-5 rounded-2xl border {{ $totalOverdueSchedules > 0 ? 'border-rose-200 bg-rose-50/20' : 'border-gray-100' }} shadow-xs hover:border-rose-300 transition flex items-center justify-between group">
+                <a href="{{ route('admin.schedules.index', ['timeframe' => 'overdue']) }}" class="bg-white p-5 rounded-2xl border {{ $totalOverdueSchedules > 0 ? 'border-rose-200 bg-rose-50/20' : 'border-gray-100' }} shadow-sm hover:border-rose-300 transition flex items-center justify-between group">
                     <div>
                         <span class="text-xs font-semibold uppercase {{ $totalOverdueSchedules > 0 ? 'text-rose-600' : 'text-gray-400' }}">Jadwal Overdue</span>
                         <div class="text-2xl font-black {{ $totalOverdueSchedules > 0 ? 'text-rose-600' : 'text-gray-900' }} mt-1">
@@ -121,7 +121,7 @@
             </div>
 
             <!-- 10 Modul Akses Cepat Admin -->
-            <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6 sm:p-8">
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
                 <div class="flex items-center justify-between mb-6">
                     <div>
                         <h3 class="font-extrabold text-xl text-gray-900">10 Fitur Otoritas Administrator</h3>
@@ -137,7 +137,7 @@
                         <span class="text-2xl mb-2">📊</span>
                         <div>
                             <h4 class="font-bold text-sm text-gray-900">1. Executive Dashboard</h4>
-                            <p class="text-2xs text-gray-500 mt-0.5">Analisis agregat nasional</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Analisis agregat nasional</p>
                         </div>
                     </a>
 
@@ -145,7 +145,7 @@
                         <span class="text-2xl mb-2">👥</span>
                         <div>
                             <h4 class="font-bold text-sm text-gray-900">2. Manajemen Petani</h4>
-                            <p class="text-2xs text-gray-500 mt-0.5">Kontrol akun user petani</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Kontrol akun user petani</p>
                         </div>
                     </a>
 
@@ -153,7 +153,7 @@
                         <span class="text-2xl mb-2">🌱</span>
                         <div>
                             <h4 class="font-bold text-sm text-gray-900">3. Master Tanaman</h4>
-                            <p class="text-2xs text-gray-500 mt-0.5">CRUD katalog komoditas</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5">CRUD katalog komoditas</p>
                         </div>
                     </a>
 
@@ -161,7 +161,7 @@
                         <span class="text-2xl mb-2">🗺️</span>
                         <div>
                             <h4 class="font-bold text-sm text-gray-900">4. Supervisi Lahan</h4>
-                            <p class="text-2xs text-gray-500 mt-0.5">Inspeksi seluruh plot QR</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Inspeksi seluruh plot QR</p>
                         </div>
                     </a>
 
@@ -169,7 +169,7 @@
                         <span class="text-2xl mb-2">📅</span>
                         <div>
                             <h4 class="font-bold text-sm text-gray-900">5. Supervisi Jadwal</h4>
-                            <p class="text-2xs text-gray-500 mt-0.5">Deteksi timeline & overdue</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Deteksi timeline & overdue</p>
                         </div>
                     </a>
 
@@ -177,15 +177,15 @@
                         <span class="text-2xl mb-2">💰</span>
                         <div>
                             <h4 class="font-bold text-sm text-gray-900">6. Master Kas Global</h4>
-                            <p class="text-2xs text-gray-500 mt-0.5">Pantau seluruh transaksi</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Pantau &amp; audit pembukuan</p>
                         </div>
                     </a>
 
-                    <a href="{{ route('admin.transactions.index') }}" class="p-4 rounded-2xl border border-gray-100 hover:border-indigo-300 hover:bg-indigo-50/30 transition flex flex-col justify-between">
-                        <span class="text-2xl mb-2">🔐</span>
+                    <a href="{{ route('lands.scan') }}" class="p-4 rounded-2xl border border-gray-100 hover:border-indigo-300 hover:bg-indigo-50/30 transition flex flex-col justify-between">
+                        <span class="text-2xl mb-2">🔍</span>
                         <div>
-                            <h4 class="font-bold text-sm text-gray-900">7. Hak Koreksi & Hapus</h4>
-                            <p class="text-2xs text-gray-500 mt-0.5">Audit integrity pembukuan</p>
+                            <h4 class="font-bold text-sm text-gray-900">7. Scan &amp; Inspeksi QR</h4>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Verifikasi kode QR lahan</p>
                         </div>
                     </a>
 
@@ -193,7 +193,7 @@
                         <span class="text-2xl mb-2">📑</span>
                         <div>
                             <h4 class="font-bold text-sm text-gray-900">8. Ekspor Kas CSV</h4>
-                            <p class="text-2xs text-gray-500 mt-0.5">Laporan pembukuan master</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Laporan pembukuan master</p>
                         </div>
                     </a>
 
@@ -201,7 +201,7 @@
                         <span class="text-2xl mb-2">🧮</span>
                         <div>
                             <h4 class="font-bold text-sm text-gray-900">9. Kalkulator Makro</h4>
-                            <p class="text-2xs text-gray-500 mt-0.5">Simulasi kebutuhan skala besar</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Simulasi kebutuhan skala besar</p>
                         </div>
                     </a>
 
@@ -209,7 +209,7 @@
                         <span class="text-2xl mb-2">⚙️</span>
                         <div>
                             <h4 class="font-bold text-sm text-gray-900">10. Profil & Keamanan</h4>
-                            <p class="text-2xs text-gray-500 mt-0.5">Pengaturan kredensial admin</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Pengaturan kredensial admin</p>
                         </div>
                     </a>
                 </div>
@@ -219,7 +219,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
                 <!-- 5 Petani Terdaftar Terbaru -->
-                <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6 sm:p-8">
+                <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
                     <div class="flex items-center justify-between mb-5">
                         <h4 class="font-bold text-gray-900 text-lg flex items-center gap-2">
                             <span>👨‍🌾</span> Petani Mitra Terdaftar Terbaru
@@ -240,7 +240,7 @@
                                         <div class="text-xs text-gray-400 mt-0.5">{{ $farmer->email }}</div>
                                     </div>
                                     <div class="flex items-center gap-3">
-                                        <span class="text-2xs bg-emerald-50 text-emerald-800 font-semibold px-2 py-1 rounded-lg">
+                                        <span class="text-[11px] bg-emerald-50 text-emerald-800 font-semibold px-2 py-1 rounded-lg">
                                             {{ $farmer->lands_count }} Lahan
                                         </span>
                                         <a href="{{ route('admin.users.show', $farmer) }}" class="text-xs text-indigo-600 font-bold hover:underline">
@@ -254,7 +254,7 @@
                 </div>
 
                 <!-- 5 Transaksi Keuangan Terkini -->
-                <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6 sm:p-8">
+                <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
                     <div class="flex items-center justify-between mb-5">
                         <h4 class="font-bold text-gray-900 text-lg flex items-center gap-2">
                             <span>💰</span> Transaksi Kas Terkini (Lintas Petani)
@@ -287,6 +287,53 @@
                     @endif
                 </div>
 
+            </div>
+
+            <!-- 5 Agenda Kritis / Menunggu Terdekat (Lintas Petani) -->
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <h4 class="font-bold text-gray-900 text-lg flex items-center gap-2">
+                            <span>🚨</span> Agenda Kritis &amp; Menunggu Terdekat (Lintas Petani)
+                        </h4>
+                        <p class="text-xs text-gray-500 mt-0.5">Jadwal perawatan pending paling mendesak yang perlu perhatian atau tindak lanjut.</p>
+                    </div>
+                    <a href="{{ route('admin.schedules.index') }}" class="text-xs text-indigo-600 font-bold hover:underline">
+                        Supervisi Semua Jadwal &rarr;
+                    </a>
+                </div>
+
+                @if ($criticalSchedules->isEmpty())
+                    <p class="text-sm text-gray-400 py-6 text-center">Tidak ada agenda pending atau terlambat saat ini.</p>
+                @else
+                    <div class="divide-y divide-gray-100">
+                        @foreach ($criticalSchedules as $sched)
+                            @php
+                                $isOverdue = $sched->scheduled_date->isPast() && ! $sched->scheduled_date->isToday();
+                            @endphp
+                            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <div class="font-bold text-gray-900 text-sm flex items-center gap-2">
+                                        <span>{{ $sched->activity_name }}</span>
+                                        @if ($isOverdue)
+                                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Terlambat</span>
+                                        @endif
+                                    </div>
+                                    <div class="text-xs text-gray-500 mt-0.5">
+                                        Petani: <strong class="text-gray-700">{{ $sched->user?->name ?? 'Petani' }}</strong>
+                                        &bull; Komoditas: <strong class="text-emerald-700">{{ $sched->crop?->name ?? 'Umum' }}</strong>
+                                        @if ($sched->land)
+                                            &bull; Lahan: {{ $sched->land->name }}
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="text-xs font-semibold {{ $isOverdue ? 'bg-rose-50 text-rose-700' : 'bg-gray-100 text-gray-600' }} px-3 py-1 rounded-lg shrink-0 self-start sm:self-center">
+                                    {{ $sched->scheduled_date->translatedFormat('d M Y') }}
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
         </div>

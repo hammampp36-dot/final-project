@@ -17,7 +17,7 @@
 
     <div class="py-8">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div class="p-6 sm:p-8">
 
                     <!-- Info Box -->
@@ -45,7 +45,7 @@
                                    name="name"
                                    value="{{ old('name') }}"
                                    placeholder="Contoh: Lahan Blok A - Cabai Merah"
-                                   class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm @error('name') border-rose-500 @enderror"
+                                   class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm @error('name') border-rose-500 @enderror"
                                    required autofocus>
                             @error('name')
                                 <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
@@ -64,7 +64,7 @@
                                    name="area_size"
                                    value="{{ old('area_size') }}"
                                    placeholder="Contoh: 1500"
-                                   class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm @error('area_size') border-rose-500 @enderror"
+                                   class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm @error('area_size') border-rose-500 @enderror"
                                    required>
                             @error('area_size')
                                 <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
@@ -81,7 +81,7 @@
                                       name="location"
                                       rows="3"
                                       placeholder="Contoh: Desa Sukamaju RT 03/RW 02, Lembang, Kab. Bandung Barat"
-                                      class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm @error('location') border-rose-500 @enderror"
+                                      class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm @error('location') border-rose-500 @enderror"
                                       required>{{ old('location') }}</textarea>
                             @error('location')
                                 <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
@@ -93,7 +93,7 @@
                             <a href="{{ route('lands.index') }}" class="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold transition">
                                 Batal
                             </a>
-                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition">
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
                                 Simpan & Generate QR Code
                             </button>
                         </div>

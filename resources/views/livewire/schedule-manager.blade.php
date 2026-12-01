@@ -12,7 +12,7 @@
 
         <!-- Flash Notification -->
         @if (session()->has('success'))
-            <div class="rounded-xl bg-emerald-50 p-4 border border-emerald-200 flex items-center justify-between text-emerald-800 shadow-xs">
+            <div class="rounded-xl bg-emerald-50 p-4 border border-emerald-200 flex items-center justify-between text-emerald-800 shadow-sm">
                 <div class="flex items-center gap-3">
                     <svg class="h-5 w-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -25,7 +25,7 @@
 
         @if (!$isAdmin)
             <!-- Form Generator Rekomendasi Jadwal Tanam Cerdas -->
-            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 border-b border-gray-100 pb-4">
                     <div>
                         <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -39,14 +39,14 @@
                         <button
                             type="button"
                             wire:click="$set('isAutoGenerator', true)"
-                            class="px-3 py-1.5 rounded-lg transition {{ $isAutoGenerator ? 'bg-white text-emerald-700 shadow-2xs' : 'text-gray-500' }}"
+                            class="px-3 py-1.5 rounded-lg transition {{ $isAutoGenerator ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500' }}"
                         >
                             Auto Generator
                         </button>
                         <button
                             type="button"
                             wire:click="$set('isAutoGenerator', false)"
-                            class="px-3 py-1.5 rounded-lg transition {{ !$isAutoGenerator ? 'bg-white text-emerald-700 shadow-2xs' : 'text-gray-500' }}"
+                            class="px-3 py-1.5 rounded-lg transition {{ !$isAutoGenerator ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500' }}"
                         >
                             Input Manual
                         </button>
@@ -116,7 +116,7 @@
                         <div class="flex justify-end pt-2">
                             <button
                                 type="submit"
-                                class="inline-flex items-center px-6 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition"
+                                class="inline-flex items-center px-6 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
                             >
                                 <span wire:loading.remove wire:target="generateSchedules">⚡ Buat Rangkaian Jadwal Otomatis</span>
                                 <span wire:loading wire:target="generateSchedules" class="flex items-center gap-2">
@@ -168,7 +168,7 @@
                         <div class="flex justify-end pt-2">
                             <button
                                 type="submit"
-                                class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition"
+                                class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
                             >
                                 + Tambah Aktivitas Manual
                             </button>
@@ -182,42 +182,42 @@
         <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold">
             <button
                 wire:click="$set('activeTab', 'all')"
-                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'all' ? 'bg-emerald-700 text-white shadow-xs' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
+                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'all' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
             >
                 <span>Semua Agenda</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $activeTab === 'all' ? 'bg-emerald-800 text-emerald-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['all'] }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $activeTab === 'all' ? 'bg-emerald-800 text-emerald-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['all'] }}</span>
             </button>
 
             <button
                 wire:click="$set('activeTab', 'pending')"
-                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'pending' ? 'bg-amber-600 text-white shadow-xs' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
+                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'pending' ? 'bg-amber-600 text-white shadow-sm' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
             >
                 <span>Belum Selesai</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $activeTab === 'pending' ? 'bg-amber-700 text-amber-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['pending'] }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $activeTab === 'pending' ? 'bg-amber-700 text-amber-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['pending'] }}</span>
             </button>
 
             <button
                 wire:click="$set('activeTab', 'today')"
-                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'today' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
+                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'today' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
             >
                 <span>Jadwal Hari Ini</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $activeTab === 'today' ? 'bg-blue-700 text-blue-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['today'] }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $activeTab === 'today' ? 'bg-blue-700 text-blue-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['today'] }}</span>
             </button>
 
             <button
                 wire:click="$set('activeTab', 'overdue')"
-                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'overdue' ? 'bg-rose-600 text-white shadow-xs' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
+                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'overdue' ? 'bg-rose-600 text-white shadow-sm' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
             >
                 <span>⚠️ Terlambat (Overdue)</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $activeTab === 'overdue' ? 'bg-rose-700 text-rose-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['overdue'] }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $activeTab === 'overdue' ? 'bg-rose-700 text-rose-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['overdue'] }}</span>
             </button>
 
             <button
                 wire:click="$set('activeTab', 'completed')"
-                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'completed' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
+                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'completed' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
             >
                 <span>Selesai</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $activeTab === 'completed' ? 'bg-emerald-700 text-emerald-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['completed'] }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $activeTab === 'completed' ? 'bg-emerald-700 text-emerald-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['completed'] }}</span>
             </button>
         </div>
 
@@ -231,7 +231,7 @@
                 </p>
             </div>
         @else
-            <div class="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden divide-y divide-gray-100">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden divide-y divide-gray-100">
                 @foreach ($schedules as $item)
                     @php
                         $isOverdue = $item->status === 'pending' && $item->scheduled_date->format('Y-m-d') < now()->format('Y-m-d');

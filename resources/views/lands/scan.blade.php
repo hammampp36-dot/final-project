@@ -19,7 +19,7 @@
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Scanner Box / Search Box -->
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 sm:p-8">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8">
                 <form action="{{ route('lands.scan') }}" method="GET" class="space-y-4">
                     <div>
                         <label for="code" class="block text-sm font-semibold text-gray-800 mb-1">
@@ -31,7 +31,7 @@
                                    name="code"
                                    value="{{ $searchCode }}"
                                    placeholder="Contoh: AGRI-LAND-1 atau nama lahan"
-                                   class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm"
+                                   class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm"
                                    required autofocus>
                             <button type="submit" class="w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl transition shrink-0 flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

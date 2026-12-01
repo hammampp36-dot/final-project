@@ -14,16 +14,6 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
-            boxShadow: {
-                '2xs': '0 1px rgb(0 0 0 / 0.05)',
-                xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-            },
-            fontSize: {
-                '2xs': ['0.625rem', { lineHeight: '0.75rem' }],
-            },
-            backdropBlur: {
-                xs: '2px',
-            },
         },
     },
 

@@ -17,7 +17,7 @@
 
     <div class="py-8">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6 sm:p-8">
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
                 <form action="{{ route('admin.crops.store') }}" method="POST" class="space-y-6">
                     @csrf
 
@@ -88,7 +88,7 @@
                         <a href="{{ route('admin.crops.index') }}" class="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold transition">
                             Batal
                         </a>
-                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition">
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
                             Simpan ke Master Katalog
                         </button>
                     </div>

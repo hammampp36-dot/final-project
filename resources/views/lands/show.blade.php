@@ -50,7 +50,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                 <!-- Kartu QR Code Cetak -->
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 flex flex-col items-center text-center">
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col items-center text-center">
                     <div class="w-full bg-emerald-700 text-white p-3 rounded-xl mb-4 font-semibold text-sm tracking-wide uppercase">
                         Kartu Identitas Lahan
                     </div>
@@ -69,7 +69,7 @@
 
                 <!-- Informasi Lahan -->
                 <div class="lg:col-span-2 space-y-6">
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 sm:p-8">
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8">
                         <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                             <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
                             Informasi Spesifikasi Lahan
@@ -113,7 +113,7 @@
                     </div>
 
                     <!-- Jadwal Terkait Lahan Ini -->
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-6">
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                         <h4 class="text-lg font-bold text-gray-900 mb-4">Agenda Tanam di Lahan Ini ({{ $land->schedules->count() }})</h4>
 
                         @if ($land->schedules->isEmpty())

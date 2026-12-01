@@ -59,7 +59,7 @@
         <div class="pt-2">
             <button
                 type="submit"
-                class="w-full py-2.5 px-4 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition duration-150"
+                class="w-full py-2.5 px-4 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition duration-150"
             >
                 Masuk ke Akun
             </button>

@@ -30,15 +30,15 @@
 
             <!-- 3 Kartu Keuangan Petani -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs">
+                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                     <span class="text-xs uppercase font-bold text-gray-400">Total Pemasukan Panen</span>
                     <div class="text-xl font-black text-emerald-700 mt-1">Rp {{ number_format($totalIncome, 0, ',', '.') }}</div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs">
+                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                     <span class="text-xs uppercase font-bold text-gray-400">Total Biaya Operasional</span>
                     <div class="text-xl font-black text-rose-600 mt-1">Rp {{ number_format($totalExpense, 0, ',', '.') }}</div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs">
+                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                     <span class="text-xs uppercase font-bold text-gray-400">Saldo Kas Petani</span>
                     <div class="text-xl font-black {{ $netProfit >= 0 ? 'text-teal-700' : 'text-rose-600' }} mt-1">Rp {{ number_format($netProfit, 0, ',', '.') }}</div>
                 </div>
@@ -47,7 +47,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
                 <!-- Lahan Petani Ini -->
-                <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6">
+                <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
                     <h3 class="font-bold text-gray-900 text-lg mb-4">Lahan Pertanian ({{ $user->lands->count() }} Petak)</h3>
                     @if ($user->lands->isEmpty())
                         <p class="text-sm text-gray-400 py-6 text-center">Petani ini belum mendaftarkan lahan.</p>
@@ -69,7 +69,7 @@
                 </div>
 
                 <!-- Agenda Tanam Petani Ini -->
-                <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6">
+                <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
                     <h3 class="font-bold text-gray-900 text-lg mb-4">Agenda Tanam Aktif ({{ $user->schedules->count() }})</h3>
                     @if ($user->schedules->isEmpty())
                         <p class="text-sm text-gray-400 py-6 text-center">Belum ada agenda tanam yang dibuat.</p>
@@ -79,11 +79,11 @@
                                 <div class="py-3 flex items-center justify-between">
                                     <div>
                                         <h4 class="font-semibold text-gray-900 text-xs">{{ $sched->activity_name }}</h4>
-                                        <div class="text-2xs text-gray-400 mt-0.5">
+                                        <div class="text-[11px] text-gray-400 mt-0.5">
                                             Komoditas: {{ $sched->crop?->name ?? 'Umum' }} &bull; Tgl: {{ $sched->scheduled_date->format('d M Y') }}
                                         </div>
                                     </div>
-                                    <span class="inline-flex px-2 py-0.5 rounded-full text-2xs font-bold {{ $sched->status === 'completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                                    <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold {{ $sched->status === 'completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                                         {{ $sched->status === 'completed' ? 'Selesai' : 'Pending' }}
                                     </span>
                                 </div>
@@ -95,7 +95,7 @@
             </div>
 
             <!-- Riwayat Transaksi Keuangan Petani Ini -->
-            <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6">
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="font-bold text-gray-900 text-lg">Riwayat Transaksi Keuangan ({{ $user->transactions->count() }})</h3>
                     <a href="{{ route('admin.transactions.index') }}" class="text-xs text-indigo-600 font-bold hover:underline">
@@ -109,7 +109,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr class="border-b border-gray-200 text-gray-500 uppercase tracking-wider text-2xs">
+                                <tr class="border-b border-gray-200 text-gray-500 uppercase tracking-wider text-[11px]">
                                     <th class="py-3 px-3">Tanggal</th>
                                     <th class="py-3 px-3">Tipe</th>
                                     <th class="py-3 px-3">Kategori</th>

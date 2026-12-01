@@ -21,7 +21,7 @@
         expenseList: {{ json_encode($expenseCategories) }}
     }">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div class="p-6 sm:p-8">
 
                     <form action="{{ route('transactions.store') }}" method="POST" class="space-y-6">
@@ -65,7 +65,7 @@
 
                             <!-- Dropdown for Income -->
                             <template x-if="trxType === 'income'">
-                                <select name="category" id="category" class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm" required>
+                                <select name="category" id="category" class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm" required>
                                     <option value="">-- Pilih Kategori Pemasukan --</option>
                                     <template x-for="cat in incomeList" :key="cat">
                                         <option :value="cat" x-text="cat" :selected="'{{ old('category') }}' === cat"></option>
@@ -75,7 +75,7 @@
 
                             <!-- Dropdown for Expense -->
                             <template x-if="trxType === 'expense'">
-                                <select name="category" id="category" class="w-full rounded-xl border-gray-300 focus:border-rose-500 focus:ring-rose-500 shadow-2xs text-sm" required>
+                                <select name="category" id="category" class="w-full rounded-xl border-gray-300 focus:border-rose-500 focus:ring-rose-500 shadow-sm text-sm" required>
                                     <option value="">-- Pilih Kategori Pengeluaran --</option>
                                     <template x-for="cat in expenseList" :key="cat">
                                         <option :value="cat" x-text="cat" :selected="'{{ old('category') }}' === cat"></option>
@@ -92,14 +92,14 @@
                             <label for="amount" class="block text-sm font-semibold text-gray-900 mb-1">
                                 Jumlah Nominal (Rp) <span class="text-rose-500">*</span>
                             </label>
-                            <div class="relative rounded-xl shadow-2xs">
+                            <div class="relative rounded-xl shadow-sm">
                                 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-gray-500 font-bold text-sm">
                                     Rp
                                 </div>
                                 <input type="number"
                                        id="amount"
                                        name="amount"
-                                       min="1"
+                                       min="100"
                                        step="any"
                                        value="{{ old('amount') }}"
                                        placeholder="Contoh: 250000"
@@ -120,7 +120,7 @@
                                    id="transaction_date"
                                    name="transaction_date"
                                    value="{{ old('transaction_date', date('Y-m-d')) }}"
-                                   class="w-full sm:w-72 rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm @error('transaction_date') border-rose-500 @enderror"
+                                   class="w-full sm:w-72 rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm @error('transaction_date') border-rose-500 @enderror"
                                    required>
                             @error('transaction_date')
                                 <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
@@ -136,7 +136,7 @@
                                       name="description"
                                       rows="3"
                                       placeholder="Contoh: Pembelian bibit cabai merah 10 pak di Toko Pertanian Berkah"
-                                      class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm">{{ old('description') }}</textarea>
+                                      class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm">{{ old('description') }}</textarea>
                             @error('description')
                                 <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
                             @enderror
@@ -148,7 +148,7 @@
                                 Batal
                             </a>
                             <button type="submit"
-                                    class="px-6 py-2.5 rounded-xl text-white text-sm font-semibold shadow-xs transition"
+                                    class="px-6 py-2.5 rounded-xl text-white text-sm font-semibold shadow-sm transition"
                                     :class="trxType === 'income' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'">
                                 Simpan Transaksi
                             </button>

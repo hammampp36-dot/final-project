@@ -9,7 +9,7 @@
         </div>
 
         <!-- Live Search Input Box -->
-        <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6">
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
                 <div class="relative flex-1">
                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
@@ -20,7 +20,7 @@
                     <input type="text"
                            wire:model.live.debounce.300ms="search"
                            placeholder="Ketik nama petani atau email untuk pencarian instan (Livewire)..."
-                           class="w-full rounded-2xl border-gray-300 pl-11 focus:border-indigo-500 focus:ring-indigo-500 shadow-2xs text-sm">
+                           class="w-full rounded-2xl border-gray-300 pl-11 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm text-sm">
                 </div>
 
                 <!-- Loading indicator -->
@@ -44,7 +44,7 @@
         </div>
 
         <!-- Tabel Data Petani Real-Time -->
-        <div class="bg-white rounded-3xl border border-gray-100 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
             @if ($farmers->isEmpty())
                 <div class="p-12 text-center">
                     <div class="w-12 h-12 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-3">
