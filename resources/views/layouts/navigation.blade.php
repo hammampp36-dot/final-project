@@ -11,7 +11,7 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden lg:space-x-3 xl:space-x-5 lg:-my-px lg:ms-5 xl:ms-8 lg:flex items-center">
+                <div class="hidden lg:space-x-3 xl:space-x-4 lg:-my-px lg:ms-4 xl:ms-6 lg:flex items-center">
                     @if (Auth::user()->isAdmin())
                         <!-- MENU KHUSUS ROLE ADMIN -->
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
@@ -71,23 +71,23 @@
             </div>
 
             <!-- Settings Dropdown & Role Badge -->
-            <div class="hidden lg:flex lg:items-center lg:ms-4 xl:ms-6 gap-2 xl:gap-3 shrink-0">
+            <div class="hidden lg:flex lg:items-center lg:ms-3 xl:ms-4 gap-2 shrink-0">
                 <!-- Role Badge -->
                 @if (Auth::user()->isAdmin())
-                    <span class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap">
+                    <span class="hidden 2xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap">
                         <span aria-hidden="true" class="me-1">🛡️</span> Administrator
                     </span>
                 @else
-                    <span class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
+                    <span class="hidden 2xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
                         <span aria-hidden="true" class="me-1">👨‍🌾</span> Petani Mitra
                     </span>
                 @endif
 
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button type="button" class="inline-flex items-center px-3 py-2 border {{ Auth::user()->isAdmin() ? 'border-indigo-200 text-indigo-900 bg-indigo-50 hover:bg-indigo-100 focus-visible:ring-indigo-500' : 'border-emerald-200 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 focus-visible:ring-emerald-500' }} text-sm leading-4 font-semibold rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 transition ease-in-out duration-150">
+                        <button type="button" class="inline-flex items-center px-3 py-2 border {{ Auth::user()->isAdmin() ? 'border-indigo-200 text-indigo-900 bg-indigo-50 hover:bg-indigo-100 focus-visible:ring-indigo-500' : 'border-emerald-200 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 focus-visible:ring-emerald-500' }} text-xs xl:text-sm leading-4 font-semibold rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 transition ease-in-out duration-150">
                             <div class="w-2 h-2 rounded-full {{ Auth::user()->isAdmin() ? 'bg-indigo-600' : 'bg-emerald-500' }} me-2 shrink-0" aria-hidden="true"></div>
-                            <div class="max-w-[120px] xl:max-w-[180px] truncate">{{ Auth::user()->name }}</div>
+                            <div class="max-w-[100px] xl:max-w-[140px] truncate">{{ Auth::user()->name }}</div>
 
                             <div class="ms-1.5">
                                 <svg class="fill-current h-4 w-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
