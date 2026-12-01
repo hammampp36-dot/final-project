@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreLandRequest;
 use App\Models\Land;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,31 +37,17 @@ class LandController extends Controller
     /**
      * Store a newly created land in storage.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreLandRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'area_size' => ['required', 'numeric', 'min:1'],
-            'location' => ['required', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
-        $uniqueCode = 'AGRI-LAND-'.Auth::id().'-'.strtoupper(Str::random(8));
-
-        // Format info QR Code untuk scan
-        $qrPayload = json_encode([
-            'code' => $uniqueCode,
-            'name' => $validated['name'],
-            'area' => $validated['area_size'],
-            'location' => $validated['location'],
-            'owner' => Auth::user()->name,
-            'app' => 'Agrismart',
-        ], JSON_UNESCAPED_SLASHES);
+        $qrCodeText = 'AGRI-LAND-'.strtoupper(Str::random(8));
 
         $land = Auth::user()->lands()->create([
             'name' => $validated['name'],
             'area_size' => $validated['area_size'],
             'location' => $validated['location'],
-            'qr_code_text' => $qrPayload,
+            'qr_code_text' => $qrCodeText,
         ]);
 
         return redirect()->route('lands.show', $land)->with('success', 'Data lahan berhasil didaftarkan beserta QR Code!');
@@ -106,8 +93,17 @@ class LandController extends Controller
         $searchCode = $request->query('code');
 
         if ($searchCode) {
-            $landFound = Auth::user()->lands()
-                ->where('qr_code_text', 'like', '%'.$searchCode.'%')
+            $trimmed = trim($searchCode);
+            $query = Auth::user()->isAdmin() ? Land::query() : Auth::user()->lands();
+            $landFound = $query
+                ->where(function ($q) use ($trimmed) {
+                    $q->where('qr_code_text', 'like', '%'.$trimmed.'%')
+                        ->orWhere('name', 'like', '%'.$trimmed.'%');
+
+                    if (ctype_digit($trimmed)) {
+                        $q->orWhere('id', (int) $trimmed);
+                    }
+                })
                 ->first();
         }
 

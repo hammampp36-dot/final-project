@@ -72,8 +72,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
     Route::get('/transactions/export', [TransactionController::class, 'exportCsv'])->name('transactions.export');
     Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
+});
 
-    // 2.7 Pengaturan Akun & Profil
+// ==========================================
+// 2.7 PENGATURAN AKUN & PROFIL (AUTH ONLY)
+// ==========================================
+Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -100,7 +104,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
 
         // 3.4 Supervisi Lahan Seluruh Petani (Full Livewire)
         Route::get('/lands', LandManager::class)->name('lands.index');
-        Route::resource('lands', AdminLandController::class)->only(['show', 'destroy']);
+        Route::resource('lands', AdminLandController::class)->only(['destroy']);
 
         // 3.5 Supervisi Jadwal & Agenda Global (Full Livewire)
         Route::get('/schedules', ScheduleManager::class)->name('schedules.index');

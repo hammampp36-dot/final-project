@@ -82,7 +82,7 @@
                             </div>
                             <div>
                                 <dt class="text-xs font-semibold uppercase text-gray-400">Luas Lahan</dt>
-                                <dd class="text-lg font-bold text-emerald-700 mt-1">{{ $land->area_size }}</dd>
+                                <dd class="text-lg font-bold text-emerald-700 mt-1">{{ $land->formatted_area_size }}</dd>
                             </div>
                             <div class="sm:col-span-2">
                                 <dt class="text-xs font-semibold uppercase text-gray-400">Lokasi / Alamat</dt>

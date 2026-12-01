@@ -243,7 +243,7 @@
                                     <div class="p-3 bg-gray-50 rounded-xl flex items-center justify-between">
                                         <div>
                                             <div class="font-bold text-gray-800 text-xs">{{ $land->name }}</div>
-                                            <div class="text-2xs text-gray-500 mt-0.5">{{ $land->area_size }} &bull; {{ Str::limit($land->location, 20) }}</div>
+                                            <div class="text-2xs text-gray-500 mt-0.5">{{ $land->formatted_area_size }} &bull; {{ Str::limit($land->location, 20) }}</div>
                                         </div>
                                         <div class="p-1 bg-white border border-gray-200 rounded shrink-0">
                                             {!! SimpleSoftwareIO\QrCode\Facades\QrCode::size(36)->generate($land->qr_code_text) !!}

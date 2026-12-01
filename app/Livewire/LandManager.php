@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Http\Requests\StoreLandRequest;
 use App\Models\Land;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -38,15 +39,11 @@ class LandManager extends Component
     }
 
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, list<string>>
      */
     protected function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:255'],
-            'area_size' => ['required', 'numeric', 'min:1'],
-            'location' => ['required', 'string', 'max:255'],
-        ];
+        return StoreLandRequest::landRules();
     }
 
     /**
@@ -54,12 +51,7 @@ class LandManager extends Component
      */
     protected function messages(): array
     {
-        return [
-            'name.required' => 'Nama petak lahan wajib diisi.',
-            'area_size.required' => 'Luas lahan wajib diisi.',
-            'area_size.min' => 'Luas lahan minimal 1 m².',
-            'location.required' => 'Lokasi lahan wajib diisi.',
-        ];
+        return StoreLandRequest::landMessages();
     }
 
     public function toggleCreateForm(): void

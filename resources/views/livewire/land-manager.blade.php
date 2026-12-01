@@ -164,7 +164,7 @@
                             <div class="flex items-start justify-between gap-3 mb-3">
                                 <div>
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                                        {{ number_format($land->area_size, 0, ',', '.') }} m²
+                                        {{ $land->formatted_area_size }}
                                     </span>
                                     <h4 class="text-lg font-bold text-gray-900 mt-1">{{ $land->name }}</h4>
                                 </div>
@@ -252,7 +252,7 @@
                     <h4 class="text-base font-bold text-gray-900">{{ $selectedLand->name }}</h4>
                     <p class="font-mono text-xs text-gray-500 mt-1 mb-2">{{ $selectedLand->qr_code_text }}</p>
                     <p class="text-xs text-gray-600 mb-5">
-                        📍 {{ $selectedLand->location }} &bull; 📐 {{ number_format($selectedLand->area_size, 0, ',', '.') }} m²
+                        📍 {{ $selectedLand->location }} &bull; 📐 {{ $selectedLand->formatted_area_size }}
                     </p>
 
                     <div class="flex gap-2">

@@ -35,16 +35,6 @@ class AdminLandController extends Controller
     }
 
     /**
-     * Display the specified land.
-     */
-    public function show(Land $land): View
-    {
-        $land->load(['user', 'schedules.crop']);
-
-        return view('admin.lands.show', compact('land'));
-    }
-
-    /**
      * Remove the specified land from storage.
      */
     public function destroy(Land $land): RedirectResponse

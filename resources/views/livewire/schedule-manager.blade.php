@@ -79,7 +79,7 @@
                                 >
                                     <option value="">-- Tanpa Tautan Lahan Spesifik --</option>
                                     @foreach ($lands as $l)
-                                        <option value="{{ $l->id }}">{{ $l->name }} ({{ number_format($l->area_size, 0) }} m²)</option>
+                                        <option value="{{ $l->id }}">{{ $l->name }} ({{ $l->formatted_area_size }})</option>
                                     @endforeach
                                 </select>
                                 @error('land_id') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
@@ -269,11 +269,9 @@
                                         </span>
                                     @endif
 
-                                    @if ($item->crop)
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-100">
-                                            {{ $item->crop->name }}
-                                        </span>
-                                    @endif
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-100">
+                                        {{ $item->crop?->name ?? 'Umum' }}
+                                    </span>
 
                                     @if ($item->land)
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-100">

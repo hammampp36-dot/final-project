@@ -92,7 +92,7 @@
                                 <option value="">-- Tanpa Spesifikasi Lahan Tertentu --</option>
                                 @foreach ($lands as $land)
                                     <option value="{{ $land->id }}" {{ old('land_id') == $land->id ? 'selected' : '' }}>
-                                        {{ $land->name }} (Luas: {{ $land->area_size }} - Lokasi: {{ $land->location }})
+                                        {{ $land->name }} (Luas: {{ $land->formatted_area_size }} - Lokasi: {{ $land->location }})
                                     </option>
                                 @endforeach
                             </select>

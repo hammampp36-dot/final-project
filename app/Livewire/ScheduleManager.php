@@ -6,6 +6,7 @@ use App\Models\Crop;
 use App\Models\Land;
 use App\Models\Schedule;
 use Carbon\Carbon;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -42,6 +43,11 @@ class ScheduleManager extends Component
         $this->planting_date = now()->format('Y-m-d');
         $this->custom_date = now()->format('Y-m-d');
 
+        $requestedTab = request()->query('timeframe') ?? request()->query('status');
+        if (in_array($requestedTab, ['all', 'pending', 'today', 'overdue', 'completed'], true)) {
+            $this->activeTab = $requestedTab;
+        }
+
         $firstCrop = Crop::first();
         if ($firstCrop) {
             $this->crop_id = $firstCrop->id;
@@ -70,30 +76,7 @@ class ScheduleManager extends Component
 
         $crop = Crop::findOrFail($this->crop_id);
         $startDate = Carbon::parse($this->planting_date);
-
-        // Generate smart sequence of farming activities
-        $activities = [
-            [
-                'name' => 'Persiapan Lahan & Penanaman Bibit '.$crop->name,
-                'date' => $startDate->copy()->format('Y-m-d'),
-            ],
-            [
-                'name' => 'Penyiraman & Pengecekan Hama Awal '.$crop->name,
-                'date' => $startDate->copy()->addDays(7)->format('Y-m-d'),
-            ],
-            [
-                'name' => 'Pemupukan Susulan I (NPK / Organik)',
-                'date' => $startDate->copy()->addDays(21)->format('Y-m-d'),
-            ],
-            [
-                'name' => 'Pemupukan Susulan II & Perawatan Bunga',
-                'date' => $startDate->copy()->addDays(45)->format('Y-m-d'),
-            ],
-            [
-                'name' => 'Estimasi Panen Raya '.$crop->name,
-                'date' => $startDate->copy()->addDays($crop->estimated_harvest_days)->format('Y-m-d'),
-            ],
-        ];
+        $activities = Schedule::buildSmartActivities($crop, $startDate);
 
         foreach ($activities as $act) {
             Schedule::create([
@@ -178,7 +161,12 @@ class ScheduleManager extends Component
         $estimatedHarvest = null;
 
         if ($selectedCrop && $this->planting_date) {
-            $estimatedHarvest = Carbon::parse($this->planting_date)->addDays($selectedCrop->estimated_harvest_days);
+            try {
+                $estimatedHarvest = Carbon::parse($this->planting_date)->addDays($selectedCrop->estimated_harvest_days);
+            } catch (InvalidFormatException) {
+                $this->addError('planting_date', 'Format tanggal tanam tidak valid.');
+                $estimatedHarvest = null;
+            }
         }
 
         $query = $isAdmin ? Schedule::with(['crop', 'land', 'user']) : Schedule::with(['crop', 'land'])->where('user_id', Auth::id());
@@ -191,9 +179,9 @@ class ScheduleManager extends Component
         } elseif ($this->activeTab === 'completed') {
             $query->where('status', 'completed');
         } elseif ($this->activeTab === 'today') {
-            $query->where('scheduled_date', $today);
+            $query->whereDate('scheduled_date', $today);
         } elseif ($this->activeTab === 'overdue') {
-            $query->where('status', 'pending')->where('scheduled_date', '<', $today);
+            $query->where('status', 'pending')->whereDate('scheduled_date', '<', $today);
         }
 
         $schedules = $query->orderBy('scheduled_date', 'asc')->paginate(15);
@@ -202,8 +190,8 @@ class ScheduleManager extends Component
         $baseQuery = $isAdmin ? Schedule::query() : Schedule::where('user_id', Auth::id());
         $allCount = (clone $baseQuery)->count();
         $pendingCount = (clone $baseQuery)->where('status', 'pending')->count();
-        $todayCount = (clone $baseQuery)->where('scheduled_date', $today)->count();
-        $overdueCount = (clone $baseQuery)->where('status', 'pending')->where('scheduled_date', '<', $today)->count();
+        $todayCount = (clone $baseQuery)->whereDate('scheduled_date', $today)->count();
+        $overdueCount = (clone $baseQuery)->where('status', 'pending')->whereDate('scheduled_date', '<', $today)->count();
         $completedCount = (clone $baseQuery)->where('status', 'completed')->count();
 
         return view('livewire.schedule-manager', [

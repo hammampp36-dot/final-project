@@ -55,19 +55,21 @@
                         <!-- Luas Lahan -->
                         <div>
                             <label for="area_size" class="block text-sm font-semibold text-gray-800 mb-1">
-                                Luas Lahan (m² / Hektar) <span class="text-rose-500">*</span>
+                                Luas Lahan (m²) <span class="text-rose-500">*</span>
                             </label>
-                            <input type="text"
+                            <input type="number"
+                                   step="0.01"
+                                   min="1"
                                    id="area_size"
                                    name="area_size"
                                    value="{{ old('area_size') }}"
-                                   placeholder="Contoh: 1.500 m² atau 0.5 Hektar"
+                                   placeholder="Contoh: 1500"
                                    class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm @error('area_size') border-rose-500 @enderror"
                                    required>
                             @error('area_size')
                                 <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ $message }}</p>
                             @enderror
-                            <p class="mt-1 text-xs text-gray-500">Tuliskan besaran luas beserta satuannya.</p>
+                            <p class="mt-1 text-xs text-gray-500">Masukkan angka luas lahan dalam satuan meter persegi (m²).</p>
                         </div>
 
                         <!-- Lokasi Lahan -->

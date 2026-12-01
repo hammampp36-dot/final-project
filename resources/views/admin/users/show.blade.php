@@ -57,7 +57,7 @@
                                 <div class="py-3 flex items-center justify-between">
                                     <div>
                                         <h4 class="font-bold text-gray-900 text-sm">{{ $land->name }}</h4>
-                                        <div class="text-xs text-gray-500 mt-0.5">Luas: {{ $land->area_size }} &bull; {{ $land->location }}</div>
+                                        <div class="text-xs text-gray-500 mt-0.5">Luas: {{ $land->formatted_area_size }} &bull; {{ $land->location }}</div>
                                     </div>
                                     <div class="p-1 bg-white border border-gray-200 rounded shrink-0">
                                         {!! SimpleSoftwareIO\QrCode\Facades\QrCode::size(40)->generate($land->qr_code_text) !!}
@@ -92,6 +92,63 @@
                     @endif
                 </div>
 
+            </div>
+
+            <!-- Riwayat Transaksi Keuangan Petani Ini -->
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-xs p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-gray-900 text-lg">Riwayat Transaksi Keuangan ({{ $user->transactions->count() }})</h3>
+                    <a href="{{ route('admin.transactions.index') }}" class="text-xs text-indigo-600 font-bold hover:underline">
+                        Buka Master Kas Global &rarr;
+                    </a>
+                </div>
+
+                @if ($user->transactions->isEmpty())
+                    <p class="text-sm text-gray-400 py-6 text-center">Petani ini belum memiliki catatan transaksi keuangan.</p>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-gray-200 text-gray-500 uppercase tracking-wider text-2xs">
+                                    <th class="py-3 px-3">Tanggal</th>
+                                    <th class="py-3 px-3">Tipe</th>
+                                    <th class="py-3 px-3">Kategori</th>
+                                    <th class="py-3 px-3">Keterangan</th>
+                                    <th class="py-3 px-3 text-right">Nominal</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                @foreach ($user->transactions as $trx)
+                                    <tr class="hover:bg-gray-50/70 transition">
+                                        <td class="py-3 px-3 whitespace-nowrap text-gray-600">
+                                            {{ $trx->transaction_date->translatedFormat('d M Y') }}
+                                        </td>
+                                        <td class="py-3 px-3 whitespace-nowrap">
+                                            @if ($trx->type === 'income')
+                                                <span class="inline-flex px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">
+                                                    + Pemasukan
+                                                </span>
+                                            @else
+                                                <span class="inline-flex px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-800">
+                                                    - Pengeluaran
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="py-3 px-3 font-semibold text-gray-800 whitespace-nowrap">
+                                            {{ $trx->category }}
+                                        </td>
+                                        <td class="py-3 px-3 text-gray-500 max-w-xs truncate">
+                                            {{ $trx->description ?: '-' }}
+                                        </td>
+                                        <td class="py-3 px-3 text-right font-bold whitespace-nowrap {{ $trx->type === 'income' ? 'text-emerald-600' : 'text-rose-600' }}">
+                                            {{ $trx->type === 'income' ? '+' : '-' }} Rp {{ number_format($trx->amount, 0, ',', '.') }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
             </div>
 
         </div>

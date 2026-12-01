@@ -33,7 +33,7 @@
                                    placeholder="Contoh: AGRI-LAND-1 atau nama lahan"
                                    class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-2xs text-sm"
                                    required autofocus>
-                            <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl transition shrink-0 flex items-center gap-2">
+                            <button type="submit" class="w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl transition shrink-0 flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
@@ -47,14 +47,14 @@
                     <div class="mt-8 pt-6 border-t border-gray-100">
                         @if ($landFound)
                             <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
-                                <div class="flex items-start justify-between">
+                                <div class="flex flex-col sm:flex-row items-start justify-between gap-4">
                                     <div>
                                         <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-200 text-emerald-900 mb-2">
                                             Lahan Ditemukan!
                                         </span>
                                         <h3 class="text-xl font-bold text-gray-900">{{ $landFound->name }}</h3>
                                         <div class="text-sm text-gray-600 mt-1">
-                                            Luas: <strong>{{ $landFound->area_size }}</strong> &bull; Lokasi: {{ $landFound->location }}
+                                            Luas: <strong>{{ $landFound->formatted_area_size }}</strong> &bull; Lokasi: {{ $landFound->location }}
                                         </div>
                                     </div>
                                     <div class="p-1 bg-white rounded-lg border border-gray-200 shrink-0">
