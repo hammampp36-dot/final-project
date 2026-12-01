@@ -75,22 +75,22 @@
                 <!-- Role Badge -->
                 @if (Auth::user()->isAdmin())
                     <span class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap">
-                        🛡️ Administrator
+                        <span aria-hidden="true" class="me-1">🛡️</span> Administrator
                     </span>
                 @else
                     <span class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
-                        👨‍🌾 Petani Mitra
+                        <span aria-hidden="true" class="me-1">👨‍🌾</span> Petani Mitra
                     </span>
                 @endif
 
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border {{ Auth::user()->isAdmin() ? 'border-indigo-200 text-indigo-900 bg-indigo-50 hover:bg-indigo-100' : 'border-emerald-200 text-emerald-800 bg-emerald-50 hover:bg-emerald-100' }} text-sm leading-4 font-semibold rounded-xl focus:outline-none transition ease-in-out duration-150">
-                            <div class="w-2 h-2 rounded-full {{ Auth::user()->isAdmin() ? 'bg-indigo-600' : 'bg-emerald-500' }} me-2 shrink-0"></div>
+                        <button type="button" class="inline-flex items-center px-3 py-2 border {{ Auth::user()->isAdmin() ? 'border-indigo-200 text-indigo-900 bg-indigo-50 hover:bg-indigo-100 focus-visible:ring-indigo-500' : 'border-emerald-200 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 focus-visible:ring-emerald-500' }} text-sm leading-4 font-semibold rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 transition ease-in-out duration-150">
+                            <div class="w-2 h-2 rounded-full {{ Auth::user()->isAdmin() ? 'bg-indigo-600' : 'bg-emerald-500' }} me-2 shrink-0" aria-hidden="true"></div>
                             <div class="max-w-[120px] xl:max-w-[180px] truncate">{{ Auth::user()->name }}</div>
 
                             <div class="ms-1.5">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <svg class="fill-current h-4 w-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
                                 </svg>
                             </div>
@@ -122,8 +122,13 @@
 
             <!-- Hamburger -->
             <div class="-me-2 flex items-center lg:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md {{ Auth::user()->isAdmin() ? 'text-indigo-600 hover:bg-indigo-50' : 'text-emerald-600 hover:bg-emerald-50' }} focus:outline-none transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                <button type="button"
+                        @click="open = ! open"
+                        :aria-expanded="open.toString()"
+                        aria-controls="mobile-navigation"
+                        aria-label="Buka menu navigasi"
+                        class="inline-flex items-center justify-center p-2 rounded-md {{ Auth::user()->isAdmin() ? 'text-indigo-600 hover:bg-indigo-50 focus-visible:ring-indigo-500' : 'text-emerald-600 hover:bg-emerald-50 focus-visible:ring-emerald-500' }} focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 transition duration-150 ease-in-out">
+                    <svg class="h-6 w-6" aria-hidden="true" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -133,7 +138,7 @@
     </div>
 
     <!-- Responsive Mobile Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden">
+    <div id="mobile-navigation" :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden">
         <div class="pt-2 pb-3 space-y-1">
             @if (Auth::user()->isAdmin())
                 <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">

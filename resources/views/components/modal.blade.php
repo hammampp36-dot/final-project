@@ -17,6 +17,7 @@ $maxWidth = [
 <div
     x-data="{
         show: @js($show),
+        previousFocus: null,
         focusables() {
             // All focusable element types...
             let selector = 'a, button, input:not([type=\'hidden\']), textarea, select, details, [tabindex]:not([tabindex=\'-1\'])'
@@ -33,19 +34,25 @@ $maxWidth = [
     }"
     x-init="$watch('show', value => {
         if (value) {
+            previousFocus = document.activeElement;
             document.body.classList.add('overflow-y-hidden');
-            {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable().focus(), 100)' : '' }}
+            {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable()?.focus(), 100)' : 'setTimeout(() => firstFocusable()?.focus(), 100)' }}
         } else {
             document.body.classList.remove('overflow-y-hidden');
+            if (previousFocus && typeof previousFocus.focus === 'function') {
+                setTimeout(() => previousFocus.focus(), 50);
+            }
         }
     })"
     x-on:open-modal.window="$event.detail == '{{ $name }}' ? show = true : null"
     x-on:close-modal.window="$event.detail == '{{ $name }}' ? show = false : null"
     x-on:close.stop="show = false"
     x-on:keydown.escape.window="show = false"
-    x-on:keydown.tab.prevent="$event.shiftKey || nextFocusable().focus()"
-    x-on:keydown.shift.tab.prevent="prevFocusable().focus()"
+    x-on:keydown.tab.prevent="$event.shiftKey || nextFocusable()?.focus()"
+    x-on:keydown.shift.tab.prevent="prevFocusable()?.focus()"
     x-show="show"
+    role="dialog"
+    aria-modal="true"
     class="fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50"
     style="display: {{ $show ? 'block' : 'none' }};"
 >

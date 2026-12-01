@@ -3,7 +3,7 @@
         <!-- Header -->
         <div class="pb-2 border-b border-gray-200">
             <h2 class="font-bold text-2xl text-indigo-950 leading-tight">
-                👨‍🌾 {{ __('Manajemen Data Mitra Petani') }}
+                <span aria-hidden="true">👨‍🌾</span> {{ __('Manajemen Data Mitra Petani') }}
             </h2>
             <p class="text-sm text-gray-600 mt-1">Pencarian real-time, pantauan jumlah lahan aktif, jadwal tanam, dan buku kas petani.</p>
         </div>

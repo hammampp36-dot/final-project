@@ -26,18 +26,18 @@
                 <span class="text-xl font-bold tracking-tight text-emerald-950">Agri<span class="text-emerald-600">smart</span></span>
             </a>
 
-            <nav class="flex items-center gap-3">
+            <nav class="flex items-center gap-2 sm:gap-3 shrink-0">
                 @if (Route::has('login'))
                     @auth
-                        <a href="{{ route('dashboard') }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl shadow-sm transition">
-                            Masuk ke Dashboard &rarr;
+                        <a href="{{ route('dashboard') }}" class="px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition whitespace-nowrap">
+                            Dashboard &rarr;
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="px-4 py-2 text-sm font-semibold text-gray-700 hover:text-emerald-700 transition">
+                        <a href="{{ route('login') }}" class="px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-gray-700 hover:text-emerald-700 transition whitespace-nowrap">
                             Masuk
                         </a>
                         @if (Route::has('register'))
-                            <a href="{{ route('register') }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl shadow-sm transition">
+                            <a href="{{ route('register') }}" class="px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition whitespace-nowrap">
                                 Daftar Gratis
                             </a>
                         @endif
@@ -55,7 +55,7 @@
                 Inovasi Pertanian Digital Terintegrasi
             </div>
 
-            <h1 class="text-4xl sm:text-6xl font-black text-emerald-950 tracking-tight max-w-4xl mx-auto leading-tight">
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-emerald-950 tracking-tight max-w-4xl mx-auto leading-tight">
                 Kelola Lahan, Otomatisasi Jadwal Tanam & Pantau Keuntungan Tani
             </h1>
 

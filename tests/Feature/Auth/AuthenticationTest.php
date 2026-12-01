@@ -66,7 +66,7 @@ test('users are rate limited with lockout message after 6 failed login attempts'
 
     Event::assertDispatched(Lockout::class);
     $response->assertSessionHasErrors('email');
-    expect(session('errors')->first('email'))->toContain('Too many login attempts');
+    expect(session('errors')->first('email'))->toContain('Terlalu banyak percobaan masuk');
     $this->assertGuest();
 });
 

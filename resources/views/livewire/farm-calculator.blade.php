@@ -3,7 +3,7 @@
         <!-- Header -->
         <div class="pb-2 border-b border-gray-200">
             <h2 class="font-bold text-2xl text-emerald-900 leading-tight">
-                🧮 {{ __('Kalkulator Kebutuhan Tani Presisi') }}
+                <span aria-hidden="true">🧮</span> {{ __('Kalkulator Kebutuhan Tani Presisi') }}
             </h2>
             <p class="text-sm text-gray-600 mt-1">Hitung estimasi kebutuhan bibit, formula pupuk, dan potensi tonase hasil panen secara instan.</p>
         </div>
@@ -158,7 +158,7 @@
                 <!-- Rincian Formula Pemupukan -->
                 <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
                     <h3 class="font-bold text-base text-gray-900 mb-4 flex items-center gap-2">
-                        <span>🧪</span> Rincian Rekomendasi Pemupukan untuk {{ number_format($calculation['area'], 0) }} m²
+                        <span aria-hidden="true">🧪</span> Rincian Rekomendasi Pemupukan untuk {{ number_format($calculation['area'], 0) }} m²
                     </h3>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div class="p-4 rounded-2xl bg-blue-50/60 border border-blue-100">

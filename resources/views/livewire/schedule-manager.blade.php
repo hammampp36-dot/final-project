@@ -3,7 +3,7 @@
         <!-- Header -->
         <div class="pb-2 border-b border-gray-200">
             <h2 class="font-bold text-2xl {{ $isAdmin ? 'text-indigo-950' : 'text-emerald-900' }} leading-tight">
-                {{ $isAdmin ? '📅 Supervisi & Monitoring Agenda Global' : '🗓️ Jadwal & Tracker Budidaya Tani' }}
+                <span aria-hidden="true">{{ $isAdmin ? '📅' : '🗓️' }}</span> {{ $isAdmin ? 'Supervisi & Monitoring Agenda Global' : 'Jadwal & Tracker Budidaya Tani' }}
             </h2>
             <p class="text-sm text-gray-600 mt-1">
                 {{ $isAdmin ? 'Supervisi jadwal tanam dan aktivitas tani seluruh mitra serta deteksi tugas terlambat (overdue).' : 'Generator otomatis timeline tanam cerdas, peringatan keterlambatan (overdue), dan checklist tugas harian.' }}
@@ -19,7 +19,9 @@
                     </svg>
                     <span class="text-sm font-semibold">{{ session('success') }}</span>
                 </div>
-                <button type="button" @click="$el.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 text-sm">✕</button>
+                <button type="button" @click="$el.parentElement.remove()" aria-label="Tutup notifikasi" class="text-emerald-600 hover:text-emerald-900 text-sm rounded p-1">
+                    <span aria-hidden="true">✕</span>
+                </button>
             </div>
         @endif
 
@@ -29,7 +31,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 border-b border-gray-100 pb-4">
                     <div>
                         <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-                            <span>🗓️</span> Buat Rencana & Timeline Budidaya
+                            <span aria-hidden="true">🗓️</span> Buat Rencana &amp; Timeline Budidaya
                         </h3>
                         <p class="text-xs text-gray-500 mt-0.5">
                             Sistem cerdas akan otomatis memetakan tanggal pemupukan, penyiraman rutin, hingga estimasi panen.
@@ -101,7 +103,7 @@
                         @if ($selectedCrop && $estimatedHarvest)
                             <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-emerald-900">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xl">✨</span>
+                                    <span aria-hidden="true" class="text-xl">✨</span>
                                     <div>
                                         Estimasi Panen Raya: <strong>{{ $estimatedHarvest->isoFormat('D MMMM Y') }}</strong>
                                         <span class="text-emerald-700">({{ $selectedCrop->estimated_harvest_days }} hari dari tanggal tanam)</span>
@@ -118,7 +120,7 @@
                                 type="submit"
                                 class="inline-flex items-center px-6 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
                             >
-                                <span wire:loading.remove wire:target="generateSchedules">⚡ Buat Rangkaian Jadwal Otomatis</span>
+                                <span wire:loading.remove wire:target="generateSchedules"><span aria-hidden="true">⚡</span> Buat Rangkaian Jadwal Otomatis</span>
                                 <span wire:loading wire:target="generateSchedules" class="flex items-center gap-2">
                                     <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                                     Mengenerate Jadwal...
@@ -208,7 +210,7 @@
                 wire:click="$set('activeTab', 'overdue')"
                 class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'overdue' ? 'bg-rose-600 text-white shadow-sm' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
             >
-                <span>⚠️ Terlambat (Overdue)</span>
+                <span><span aria-hidden="true">⚠️</span> Terlambat (Overdue)</span>
                 <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $activeTab === 'overdue' ? 'bg-rose-700 text-rose-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['overdue'] }}</span>
             </button>
 
@@ -224,7 +226,7 @@
         <!-- Schedules List -->
         @if ($schedules->isEmpty())
             <div class="bg-white rounded-2xl p-12 text-center border border-dashed border-gray-300">
-                <span class="text-4xl block mb-3">📅</span>
+                <span aria-hidden="true" class="text-4xl block mb-3">📅</span>
                 <h4 class="text-base font-bold text-gray-800">Tidak ada jadwal pada kategori ini</h4>
                 <p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">
                     Gunakan tombol auto generator di atas untuk membuat jadwal budidaya tanaman Anda secara otomatis.
@@ -243,11 +245,13 @@
                             <button
                                 type="button"
                                 wire:click="toggleStatus({{ $item->id }})"
+                                aria-label="{{ $item->status === 'completed' ? 'Tandai belum selesai: ' : 'Tandai selesai: ' }}{{ $item->activity_name }}"
+                                aria-pressed="{{ $item->status === 'completed' ? 'true' : 'false' }}"
                                 class="mt-0.5 shrink-0 w-6 h-6 rounded-lg border flex items-center justify-center transition {{ $item->status === 'completed' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-gray-300 hover:border-emerald-500 bg-white' }}"
                                 title="Klik untuk ubah status tugas"
                             >
                                 @if ($item->status === 'completed')
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                     </svg>
                                 @endif
@@ -261,7 +265,7 @@
 
                                     @if ($isOverdue)
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">
-                                            ⚠️ Terlambat
+                                            <span aria-hidden="true" class="me-1">⚠️</span> Terlambat
                                         </span>
                                     @elseif ($isToday)
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">
@@ -275,13 +279,13 @@
 
                                     @if ($item->land)
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-100">
-                                            📍 {{ $item->land->name }}
+                                            <span aria-hidden="true" class="me-1">📍</span> {{ $item->land->name }}
                                         </span>
                                     @endif
                                 </div>
 
-                                <div class="text-xs text-gray-500 mt-1 flex items-center gap-3">
-                                    <span>🗓️ {{ $item->scheduled_date->isoFormat('dddd, D MMMM Y') }}</span>
+                                <div class="text-xs text-gray-500 mt-1 flex flex-wrap items-center gap-2 sm:gap-3">
+                                    <span><span aria-hidden="true">🗓️</span> {{ $item->scheduled_date->isoFormat('dddd, D MMMM Y') }}</span>
                                     @if ($isAdmin && $item->user)
                                         <span>&bull; Petani: <strong>{{ $item->user->name }}</strong></span>
                                     @endif
@@ -291,12 +295,14 @@
 
                         <div class="flex items-center gap-2 shrink-0">
                             <button
+                                type="button"
                                 wire:click="deleteSchedule({{ $item->id }})"
                                 wire:confirm="Hapus aktivitas '{{ $item->activity_name }}' dari jadwal?"
+                                aria-label="Hapus jadwal {{ $item->activity_name }}"
                                 class="p-2 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition"
                                 title="Hapus Agenda"
                             >
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
                             </button>

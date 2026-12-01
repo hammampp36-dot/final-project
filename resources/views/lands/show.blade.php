@@ -1,29 +1,29 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="{{ route('lands.index') }}" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
+                <a href="{{ route('lands.index') }}" aria-label="Kembali ke Daftar Lahan" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                 </a>
-                <div>
-                    <h2 class="font-bold text-2xl text-emerald-900 leading-tight">
+                <div class="min-w-0">
+                    <h2 class="font-bold text-xl sm:text-2xl text-emerald-900 leading-tight break-words">
                         Detail Lahan: {{ $land->name }}
                     </h2>
-                    <p class="text-sm text-gray-600 mt-0.5">Identifikasi Digital & Kartu QR Code Lahan</p>
+                    <p class="text-sm text-gray-600 mt-0.5">Identifikasi Digital &amp; Kartu QR Code Lahan</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <a href="{{ route('lands.qr-download', $land) }}" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-semibold rounded-xl transition inline-flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
                     Download SVG
                 </a>
-                <button onclick="window.print()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-semibold rounded-xl transition inline-flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <button type="button" onclick="window.print()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-semibold rounded-xl transition inline-flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                     </svg>
                     Cetak / Print
@@ -55,7 +55,7 @@
                         Kartu Identitas Lahan
                     </div>
 
-                    <div class="p-4 bg-white border-2 border-emerald-500 rounded-2xl shadow-md my-2">
+                    <div class="p-4 bg-white border-2 border-emerald-500 rounded-2xl shadow-md my-2 max-w-full overflow-x-auto">
                         {!! $qrCodeSvg !!}
                     </div>
 
@@ -90,11 +90,11 @@
                             </div>
                             <div>
                                 <dt class="text-xs font-semibold uppercase text-gray-400">Pemilik Lahan</dt>
-                                <dd class="text-base font-medium text-gray-800 mt-1">{{ $land->user->name }} ({{ $land->user->email }})</dd>
+                                <dd class="text-base font-medium text-gray-800 mt-1 break-words">{{ $land->user->name }} ({{ $land->user->email }})</dd>
                             </div>
                             <div>
                                 <dt class="text-xs font-semibold uppercase text-gray-400">Terdaftar Sejak</dt>
-                                <dd class="text-base font-medium text-gray-800 mt-1">{{ $land->created_at->translatedFormat('d F Y, H:i') }} WIB</dd>
+                                <dd class="text-base font-medium text-gray-800 mt-1">{{ $land->created_at->isoFormat('D MMMM Y, HH:mm') }} WIB</dd>
                             </div>
                         </dl>
 
@@ -125,7 +125,7 @@
                                         <div>
                                             <div class="font-semibold text-gray-900 text-sm">{{ $sched->activity_name }}</div>
                                             <div class="text-xs text-gray-500">
-                                                Komoditas: {{ $sched->crop?->name ?? 'Umum' }} &bull; Tanggal: {{ $sched->scheduled_date->translatedFormat('d M Y') }}
+                                                Komoditas: {{ $sched->crop?->name ?? 'Umum' }} &bull; Tanggal: {{ $sched->scheduled_date->isoFormat('D MMM Y') }}
                                             </div>
                                         </div>
                                         <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold {{ $sched->status === 'completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">

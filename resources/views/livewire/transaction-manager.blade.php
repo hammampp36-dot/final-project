@@ -4,7 +4,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-2 border-b border-gray-200">
             <div>
                 <h2 class="font-bold text-2xl {{ $isAdmin ? 'text-indigo-950' : 'text-emerald-900' }} leading-tight">
-                    {{ $isAdmin ? '🏛️ Audit & Master Kas Keuangan Global' : '💵 Buku Kas Keuangan Pertanian' }}
+                    <span aria-hidden="true">{{ $isAdmin ? '🏛️' : '💵' }}</span> {{ $isAdmin ? 'Audit & Master Kas Keuangan Global' : 'Buku Kas Keuangan Pertanian' }}
                 </h2>
                 <p class="text-sm text-gray-600 mt-1">
                     {{ $isAdmin ? 'Audit arus kas masuk/keluar seluruh petani, otorisasi koreksi transaksi, dan ekspor CSV global.' : 'Pencatatan real-time arus kas masuk/keluar, otomatisasi laba/rugi bersih, dan perlindungan audit integritas kas.' }}
@@ -29,7 +29,9 @@
                     </svg>
                     <span class="text-sm font-semibold">{{ session('success') }}</span>
                 </div>
-                <button type="button" @click="$el.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 text-sm">✕</button>
+                <button type="button" @click="$el.parentElement.remove()" aria-label="Tutup notifikasi" class="text-emerald-600 hover:text-emerald-900 text-sm rounded p-1">
+                    <span aria-hidden="true">✕</span>
+                </button>
             </div>
         @endif
 
@@ -84,7 +86,7 @@
         <!-- Action & Filter Bar -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <!-- Filter Pills -->
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <button
                     wire:click="$set('filterType', 'all')"
                     class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'all' ? 'bg-gray-900 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
@@ -124,7 +126,7 @@
         @if ($showForm && !$isAdmin)
             <div class="bg-gradient-to-br from-emerald-50/60 to-white border border-emerald-200 rounded-2xl p-6 shadow-sm">
                 <h3 class="text-base font-bold text-gray-900 mb-1 flex items-center gap-2">
-                    <span>💰</span> Catat Transaksi Keuangan Tani
+                    <span aria-hidden="true">💰</span> Catat Transaksi Keuangan Tani
                 </h3>
                 <p class="text-xs text-gray-500 mb-5">
                     Setiap pencatatan akan memperbarui total arus kas dan saldo bersih secara langsung.
@@ -222,7 +224,7 @@
         <!-- Transactions Table -->
         @if ($transactions->isEmpty())
             <div class="bg-white rounded-2xl p-12 text-center border border-dashed border-gray-300">
-                <span class="text-4xl block mb-3">🧾</span>
+                <span aria-hidden="true" class="text-4xl block mb-3">🧾</span>
                 <h4 class="text-base font-bold text-gray-800">Belum ada catatan transaksi</h4>
                 <p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">
                     Catat setiap pengeluaran saprotan dan hasil penjualan panen Anda untuk memantau laba bersih secara real-time.
@@ -287,7 +289,7 @@
                                             </button>
                                         @else
                                             <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-400 bg-gray-50 px-2 py-1 rounded-md border border-gray-100" title="Keamanan Audit: Petani biasa tidak diizinkan menghapus pembukuan">
-                                                🔒 Terkunci (Audit Admin)
+                                                <span aria-hidden="true">🔒</span> Terkunci (Audit Admin)
                                             </span>
                                         @endif
                                     </td>

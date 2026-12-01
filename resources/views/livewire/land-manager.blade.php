@@ -4,7 +4,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-2 border-b border-gray-200">
             <div>
                 <h2 class="font-bold text-2xl {{ $isAdmin ? 'text-indigo-950' : 'text-emerald-900' }} leading-tight">
-                    {{ $isAdmin ? '🗺️ Supervisi Lahan Seluruh Petani' : '🌾 Kelola Lahan & QR Code' }}
+                    <span aria-hidden="true">{{ $isAdmin ? '🗺️' : '🌾' }}</span> {{ $isAdmin ? 'Supervisi Lahan Seluruh Petani' : 'Kelola Lahan & QR Code' }}
                 </h2>
                 <p class="text-sm text-gray-600 mt-1">
                     {{ $isAdmin ? 'Monitoring dan inspeksi terpadu seluruh petak lahan pertanian mitra terdaftar.' : 'Daftar semua petak lahan pertanian Anda, penerbitan QR Code otomatis, dan unduhan SVG.' }}
@@ -31,7 +31,9 @@
                     </svg>
                     <span class="text-sm font-semibold">{{ session('success') }}</span>
                 </div>
-                <button type="button" @click="$el.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 text-sm">✕</button>
+                <button type="button" @click="$el.parentElement.remove()" aria-label="Tutup notifikasi" class="text-emerald-600 hover:text-emerald-900 text-sm rounded p-1">
+                    <span aria-hidden="true">✕</span>
+                </button>
             </div>
         @endif
 
@@ -70,7 +72,7 @@
         @if ($showCreateForm && !$isAdmin)
             <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-6 shadow-sm">
                 <h3 class="text-lg font-bold text-emerald-900 mb-1 flex items-center gap-2">
-                    <span>🌱</span> Pendaftaran Petak Lahan & Generate QR Otomatis
+                    <span aria-hidden="true">🌱</span> Pendaftaran Petak Lahan &amp; Generate QR Otomatis
                 </h3>
                 <p class="text-xs text-emerald-700 mb-5">
                     Isi rincian lahan di bawah. Kode QR digital unik akan langsung digenerate secara otomatis oleh sistem saat data disimpan.
@@ -142,7 +144,7 @@
         <!-- Lands Grid -->
         @if ($lands->isEmpty())
             <div class="bg-white rounded-2xl p-12 text-center border border-dashed border-gray-300">
-                <span class="text-4xl block mb-3">🌾</span>
+                <span aria-hidden="true" class="text-4xl block mb-3">🌾</span>
                 <h4 class="text-base font-bold text-gray-800">Belum ada data petak lahan</h4>
                 <p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">
                     {{ $search ? 'Tidak ditemukan lahan yang cocok dengan kata kunci "' . $search . '".' : 'Daftarkan petak lahan pertanian Anda untuk mendapatkan kode identitas QR unik dan mengaktifkan jadwal tanam cerdas.' }}
@@ -238,21 +240,57 @@
 
         <!-- QR Code Preview Modal -->
         @if ($selectedLand)
-            <div class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div
+                x-data="{
+                    previousFocus: null,
+                    focusables() {
+                        return [...$el.querySelectorAll('a, button, input:not([type=hidden]), textarea, select, [tabindex]:not([tabindex=\'-1\'])')]
+                            .filter(el => ! el.hasAttribute('disabled'));
+                    },
+                    firstFocusable() { return this.focusables()[0]; },
+                    lastFocusable() { return this.focusables().slice(-1)[0]; },
+                    nextFocusable() {
+                        const list = this.focusables();
+                        return list[(list.indexOf(document.activeElement) + 1) % list.length] || this.firstFocusable();
+                    },
+                    prevFocusable() {
+                        const list = this.focusables();
+                        const idx = list.indexOf(document.activeElement);
+                        return list[idx <= 0 ? list.length - 1 : idx - 1] || this.lastFocusable();
+                    },
+                    close() {
+                        const target = this.previousFocus;
+                        $wire.closeQr();
+                        if (target && typeof target.focus === 'function') {
+                            setTimeout(() => target.focus(), 50);
+                        }
+                    }
+                }"
+                x-init="previousFocus = document.activeElement; $nextTick(() => firstFocusable()?.focus())"
+                x-on:keydown.escape.window="close()"
+                x-on:keydown.tab.prevent="$event.shiftKey ? prevFocusable()?.focus() : nextFocusable()?.focus()"
+                x-on:click.self="close()"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="land-qr-modal-title"
+                class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+            >
                 <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-xl border border-gray-100">
                     <div class="flex justify-between items-center mb-4">
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Kartu Lahan Digital</span>
-                        <button wire:click="closeQr" class="text-gray-400 hover:text-gray-600 text-lg">✕</button>
+                        <span id="land-qr-modal-title" class="text-xs font-bold uppercase tracking-wider text-emerald-700">Kartu Lahan Digital</span>
+                        <button type="button" @click="close()" aria-label="Tutup modal QR Code" class="text-gray-400 hover:text-gray-600 text-lg rounded-lg p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                            <span aria-hidden="true">✕</span>
+                        </button>
                     </div>
 
-                    <div class="p-4 bg-white rounded-xl inline-block shadow-inner border border-gray-200 mb-4">
+                    <div class="p-4 bg-white rounded-xl inline-block shadow-inner border border-gray-200 mb-4 max-w-full overflow-x-auto">
                         {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(180)->generate($selectedLand->qr_code_text) !!}
                     </div>
 
                     <h4 class="text-base font-bold text-gray-900">{{ $selectedLand->name }}</h4>
-                    <p class="font-mono text-xs text-gray-500 mt-1 mb-2">{{ $selectedLand->qr_code_text }}</p>
+                    <p class="font-mono text-xs text-gray-500 mt-1 mb-2 break-all">{{ $selectedLand->qr_code_text }}</p>
                     <p class="text-xs text-gray-600 mb-5">
-                        📍 {{ $selectedLand->location }} &bull; 📐 {{ $selectedLand->formatted_area_size }}
+                        <span aria-hidden="true">📍</span> {{ $selectedLand->location }} &bull; <span aria-hidden="true">📐</span> {{ $selectedLand->formatted_area_size }}
                     </p>
 
                     <div class="flex gap-2">
@@ -263,7 +301,8 @@
                             Unduh File QR SVG
                         </a>
                         <button
-                            wire:click="closeQr"
+                            type="button"
+                            @click="close()"
                             class="py-2 px-4 text-xs font-semibold text-gray-600 hover:text-gray-800 bg-gray-100 rounded-xl"
                         >
                             Tutup

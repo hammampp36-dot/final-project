@@ -1,21 +1,21 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="{{ route('admin.users.index') }}" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
+                <a href="{{ route('admin.users.index') }}" aria-label="Kembali ke Data Petani" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                 </a>
-                <div>
-                    <h2 class="font-extrabold text-2xl text-gray-900 leading-tight">
+                <div class="min-w-0">
+                    <h2 class="font-extrabold text-xl sm:text-2xl text-gray-900 leading-tight break-words">
                         Detail Petani: {{ $user->name }}
                     </h2>
                     <p class="text-sm text-gray-500 mt-0.5">Monitoring komprehensif data lahan, agenda, dan keuangan petani mitra.</p>
                 </div>
             </div>
 
-            <form action="{{ route('admin.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Hapus seluruh akun petani ini?');">
+            <form action="{{ route('admin.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Hapus seluruh akun petani ini?');" class="shrink-0">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition">
@@ -80,7 +80,7 @@
                                     <div>
                                         <h4 class="font-semibold text-gray-900 text-xs">{{ $sched->activity_name }}</h4>
                                         <div class="text-[11px] text-gray-400 mt-0.5">
-                                            Komoditas: {{ $sched->crop?->name ?? 'Umum' }} &bull; Tgl: {{ $sched->scheduled_date->format('d M Y') }}
+                                            Komoditas: {{ $sched->crop?->name ?? 'Umum' }} &bull; Tgl: {{ $sched->scheduled_date->isoFormat('D MMM Y') }}
                                         </div>
                                     </div>
                                     <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold {{ $sched->status === 'completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
@@ -121,7 +121,7 @@
                                 @foreach ($user->transactions as $trx)
                                     <tr class="hover:bg-gray-50/70 transition">
                                         <td class="py-3 px-3 whitespace-nowrap text-gray-600">
-                                            {{ $trx->transaction_date->translatedFormat('d M Y') }}
+                                            {{ $trx->transaction_date->isoFormat('D MMM Y') }}
                                         </td>
                                         <td class="py-3 px-3 whitespace-nowrap">
                                             @if ($trx->type === 'income')

@@ -19,7 +19,7 @@
             <!-- App Branding Header -->
             <div class="text-center mb-6">
                 <a href="/" class="inline-flex items-center gap-2.5">
-                    <span class="text-3xl">🌾</span>
+                    <span aria-hidden="true" class="text-3xl">🌾</span>
                     <span class="text-2xl font-black tracking-tight text-emerald-900">Agrismart</span>
                 </a>
                 <p class="text-xs text-emerald-700 mt-1 font-medium">Sistem Manajemen Lahan & Budidaya Presisi</p>

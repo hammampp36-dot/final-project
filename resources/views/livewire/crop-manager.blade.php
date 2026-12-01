@@ -3,7 +3,7 @@
         <!-- Header -->
         <div class="pb-2 border-b border-gray-200">
             <h2 class="font-bold text-2xl {{ $isAdmin ? 'text-indigo-950' : 'text-emerald-900' }} leading-tight">
-                {{ $isAdmin ? '🌾 Master Katalog Komoditas Tanaman' : '🌱 Katalog Tanaman & Panduan Budidaya' }}
+                <span aria-hidden="true">{{ $isAdmin ? '🌾' : '🌱' }}</span> {{ $isAdmin ? 'Master Katalog Komoditas Tanaman' : 'Katalog Tanaman & Panduan Budidaya' }}
             </h2>
             <p class="text-sm text-gray-600 mt-1">
                 {{ $isAdmin ? 'Kelola master data komoditas pertanian, durasi masa panen, dan panduan budidaya edukatif.' : 'Eksplorasi komoditas unggul, estimasi masa panen, serta panduan praktis penanaman dan pemupukan.' }}
@@ -19,7 +19,9 @@
                     </svg>
                     <span class="text-sm font-semibold">{{ session('success') }}</span>
                 </div>
-                <button type="button" @click="$el.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 text-sm">✕</button>
+                <button type="button" @click="$el.parentElement.remove()" aria-label="Tutup notifikasi" class="text-emerald-600 hover:text-emerald-900 text-sm rounded p-1">
+                    <span aria-hidden="true">✕</span>
+                </button>
             </div>
         @endif
 
@@ -41,7 +43,7 @@
             </div>
 
             <!-- Category Dropdown Filter -->
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <select
                     wire:model.live="selectedCategory"
                     class="rounded-xl border-gray-300 py-2 text-xs font-semibold focus:border-emerald-500 focus:ring-emerald-500 shadow-sm"
@@ -70,7 +72,7 @@
         @if ($isAdmin && $showForm)
             <div class="bg-gradient-to-br from-indigo-50/60 to-white border border-indigo-200 rounded-2xl p-6 shadow-sm">
                 <h3 class="text-base font-bold text-gray-900 mb-1 flex items-center gap-2">
-                    <span>🌾</span> {{ $editingCropId ? 'Edit Komoditas Tanaman' : 'Tambah Master Tanaman Baru' }}
+                    <span aria-hidden="true">🌾</span> {{ $editingCropId ? 'Edit Komoditas Tanaman' : 'Tambah Master Tanaman Baru' }}
                 </h3>
                 <p class="text-xs text-gray-500 mb-5">
                     Data komoditas ini akan langsung tampil di kalkulator tani dan rekomendasi jadwal otomatis seluruh petani.
@@ -123,7 +125,7 @@
                         @error('planting_guide') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-indigo-100">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-indigo-100">
                         <div>
                             <label class="block text-[11px] font-bold text-gray-700 mb-1">Bibit / Ha</label>
                             <input type="number" step="0.01" min="0" wire:model="seeds_per_hectare" placeholder="20000" class="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" />
@@ -180,7 +182,7 @@
         <!-- Crops Grid -->
         @if ($crops->isEmpty())
             <div class="bg-white rounded-2xl p-12 text-center border border-dashed border-gray-300">
-                <span class="text-4xl block mb-3">🌱</span>
+                <span aria-hidden="true" class="text-4xl block mb-3">🌱</span>
                 <h4 class="text-base font-bold text-gray-800">Tidak ada komoditas ditemukan</h4>
                 <p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">
                     {{ $search ? 'Tidak ada tanaman yang cocok dengan pencarian "' . $search . '".' : 'Belum ada data tanaman yang terdaftar.' }}
@@ -196,7 +198,7 @@
                                     {{ $crop->category }}
                                 </span>
                                 <span class="inline-flex items-center text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-                                    ⏳ {{ $crop->estimated_harvest_days }} Hari
+                                    <span aria-hidden="true" class="me-1">⏳</span> {{ $crop->estimated_harvest_days }} Hari
                                 </span>
                             </div>
 
@@ -246,23 +248,59 @@
 
         <!-- Panduan Modal -->
         @if ($viewingCrop)
-            <div class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div
+                x-data="{
+                    previousFocus: null,
+                    focusables() {
+                        return [...$el.querySelectorAll('a, button, input:not([type=hidden]), textarea, select, [tabindex]:not([tabindex=\'-1\'])')]
+                            .filter(el => ! el.hasAttribute('disabled'));
+                    },
+                    firstFocusable() { return this.focusables()[0]; },
+                    lastFocusable() { return this.focusables().slice(-1)[0]; },
+                    nextFocusable() {
+                        const list = this.focusables();
+                        return list[(list.indexOf(document.activeElement) + 1) % list.length] || this.firstFocusable();
+                    },
+                    prevFocusable() {
+                        const list = this.focusables();
+                        const idx = list.indexOf(document.activeElement);
+                        return list[idx <= 0 ? list.length - 1 : idx - 1] || this.lastFocusable();
+                    },
+                    close() {
+                        const target = this.previousFocus;
+                        $wire.closeGuide();
+                        if (target && typeof target.focus === 'function') {
+                            setTimeout(() => target.focus(), 50);
+                        }
+                    }
+                }"
+                x-init="previousFocus = document.activeElement; $nextTick(() => firstFocusable()?.focus())"
+                x-on:keydown.escape.window="close()"
+                x-on:keydown.tab.prevent="$event.shiftKey ? prevFocusable()?.focus() : nextFocusable()?.focus()"
+                x-on:click.self="close()"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="crop-guide-modal-title"
+                class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+            >
                 <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-gray-100">
-                    <div class="flex justify-between items-start mb-4">
+                    <div class="flex justify-between items-start mb-4 gap-3">
                         <div>
                             <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">{{ $viewingCrop->category }}</span>
-                            <h3 class="text-xl font-bold text-gray-900 mt-1">{{ $viewingCrop->name }}</h3>
+                            <h3 id="crop-guide-modal-title" class="text-xl font-bold text-gray-900 mt-1">{{ $viewingCrop->name }}</h3>
                         </div>
-                        <button wire:click="closeGuide" class="text-gray-400 hover:text-gray-600 text-lg">✕</button>
+                        <button type="button" @click="close()" aria-label="Tutup modal panduan" class="text-gray-400 hover:text-gray-600 text-lg rounded-lg p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                            <span aria-hidden="true">✕</span>
+                        </button>
                     </div>
 
                     <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold mb-4 flex items-center gap-2">
-                        <span>⏱️</span>
+                        <span aria-hidden="true">⏱️</span>
                         <span>Estimasi Masa Panen Raya: <strong>{{ $viewingCrop->estimated_harvest_days }} Hari</strong> sejak tanam</span>
                     </div>
 
                     <div class="space-y-2 mb-6">
-                        <h5 class="text-xs font-bold text-gray-700 uppercase tracking-wider">Panduan & Petunjuk Budidaya:</h5>
+                        <h5 class="text-xs font-bold text-gray-700 uppercase tracking-wider">Panduan &amp; Petunjuk Budidaya:</h5>
                         <div class="bg-gray-50 rounded-xl p-4 text-xs text-gray-700 leading-relaxed max-h-60 overflow-y-auto whitespace-pre-line border border-gray-100">
                             {{ $viewingCrop->planting_guide }}
                         </div>
@@ -270,7 +308,8 @@
 
                     <div class="flex justify-end">
                         <button
-                            wire:click="closeGuide"
+                            type="button"
+                            @click="close()"
                             class="px-5 py-2 text-xs font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition"
                         >
                             Tutup Panduan

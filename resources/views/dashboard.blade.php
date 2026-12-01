@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <h2 class="font-extrabold text-2xl text-emerald-950 leading-tight">
-                    🌾 Beranda Agrismart
+                    <span aria-hidden="true">🌾</span> Beranda Agrismart
                 </h2>
                 <p class="text-sm text-gray-600 mt-1">
                     Selamat datang kembali, <strong class="text-emerald-800">{{ Auth::user()->name }}</strong>! Kelola lahan, otomatisasi jadwal, dan pantau keuangan pertanian Anda.
@@ -120,7 +120,7 @@
                             Input nama, luas, dan koordinat lahan Anda. Sistem langsung menghasilkan QR Code digital siap cetak untuk monitoring lapangan.
                         </p>
                     </div>
-                    <div class="mt-6 flex items-center gap-2">
+                    <div class="mt-6 flex flex-wrap items-center gap-2">
                         <a href="{{ route('lands.create') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             + Tambah Lahan
                         </a>
@@ -136,12 +136,12 @@
                         <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold mb-4 shadow-sm">
                             2
                         </div>
-                        <h3 class="font-bold text-gray-900 text-lg">Katalog & Rekomendasi Jadwal</h3>
+                        <h3 class="font-bold text-gray-900 text-lg">Katalog &amp; Rekomendasi Jadwal</h3>
                         <p class="text-xs text-gray-600 mt-2 leading-relaxed">
                             Pilih komoditas (Cabai, Tomat, Jagung, dll). Sistem otomatis menyusun timeline penyiraman, pemupukan berkala, dan panen raya.
                         </p>
                     </div>
-                    <div class="mt-6 flex items-center gap-2">
+                    <div class="mt-6 flex flex-wrap items-center gap-2">
                         <a href="{{ route('schedules.create') }}" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             + Generate Jadwal
                         </a>
@@ -157,12 +157,12 @@
                         <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold mb-4 shadow-sm">
                             3
                         </div>
-                        <h3 class="font-bold text-gray-900 text-lg">Arus Kas & Net Profit</h3>
+                        <h3 class="font-bold text-gray-900 text-lg">Arus Kas &amp; Net Profit</h3>
                         <p class="text-xs text-gray-600 mt-2 leading-relaxed">
                             Catat pembelian bibit, pupuk, pestisida, upah buruh, serta hasil penjualan panen dengan kalkulasi otomatis saldo laba bersih.
                         </p>
                     </div>
-                    <div class="mt-6 flex items-center gap-2">
+                    <div class="mt-6 flex flex-wrap items-center gap-2">
                         <a href="{{ route('transactions.create') }}" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             + Catat Kas
                         </a>
@@ -199,14 +199,17 @@
                     @else
                         <div class="divide-y divide-gray-100">
                             @foreach ($upcomingSchedules as $schedule)
-                                <div class="py-3.5 flex items-center justify-between hover:bg-gray-50/60 rounded-xl px-2 transition">
-                                    <div class="flex items-center gap-3">
-                                        <form action="{{ route('schedules.toggle', $schedule) }}" method="POST">
+                                <div class="py-3.5 flex items-center justify-between gap-3 hover:bg-gray-50/60 rounded-xl px-2 transition">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <form action="{{ route('schedules.toggle', $schedule) }}" method="POST" class="shrink-0">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="w-5 h-5 rounded-md border border-gray-300 hover:border-emerald-500 flex items-center justify-center transition" title="Tandai Selesai"></button>
+                                            <button type="submit"
+                                                    aria-label="Tandai selesai: {{ $schedule->activity_name }}"
+                                                    class="w-5 h-5 rounded-md border border-gray-300 hover:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 flex items-center justify-center transition"
+                                                    title="Tandai Selesai"></button>
                                         </form>
-                                        <div>
+                                        <div class="min-w-0">
                                             <h4 class="font-bold text-gray-900 text-sm">{{ $schedule->activity_name }}</h4>
                                             <div class="text-xs text-gray-500 mt-0.5">
                                                 Komoditas: <strong class="text-emerald-700">{{ $schedule->crop?->name ?? 'Umum' }}</strong>
@@ -217,7 +220,7 @@
                                         </div>
                                     </div>
                                     <div class="text-xs font-semibold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-lg shrink-0">
-                                        {{ $schedule->scheduled_date->translatedFormat('d M Y') }}
+                                        {{ $schedule->scheduled_date->isoFormat('D MMM Y') }}
                                     </div>
                                 </div>
                             @endforeach
@@ -269,7 +272,7 @@
                                     <div class="flex items-center justify-between text-xs py-1.5 border-b border-gray-50 last:border-none">
                                         <div>
                                             <div class="font-semibold text-gray-800">{{ $trx->category }}</div>
-                                            <div class="text-[11px] text-gray-400">{{ $trx->transaction_date->translatedFormat('d M') }}</div>
+                                            <div class="text-[11px] text-gray-400">{{ $trx->transaction_date->isoFormat('D MMM') }}</div>
                                         </div>
                                         <div class="font-bold {{ $trx->type === 'income' ? 'text-emerald-600' : 'text-rose-600' }}">
                                             {{ $trx->type === 'income' ? '+' : '-' }} Rp {{ number_format($trx->amount, 0, ',', '.') }}
