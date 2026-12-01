@@ -28,8 +28,15 @@ class AdminTransactionController extends Controller
 
         $transactions = $query->paginate(15)->withQueryString();
 
-        $totalIncome = (float) Transaction::where('type', 'income')->sum('amount');
-        $totalExpense = (float) Transaction::where('type', 'expense')->sum('amount');
+        $totals = Transaction::query()
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as total_income,
+                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as total_expense"
+            )
+            ->first();
+
+        $totalIncome = (float) ($totals->total_income ?? 0);
+        $totalExpense = (float) ($totals->total_expense ?? 0);
         $netProfit = $totalIncome - $totalExpense;
 
         $farmers = User::where('role', 'user')->orderBy('name')->get();

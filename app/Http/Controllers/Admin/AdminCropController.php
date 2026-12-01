@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Crop;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminCropController extends Controller
@@ -41,7 +42,7 @@ class AdminCropController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:crops,name'],
+            'name' => ['required', 'string', 'max:255', Rule::unique('crops', 'name')->whereNull('deleted_at')],
             'category' => ['required', 'string', 'max:100'],
             'estimated_harvest_days' => ['required', 'integer', 'min:1', 'max:1000'],
             'planting_guide' => ['nullable', 'string', 'max:2000'],
@@ -75,7 +76,7 @@ class AdminCropController extends Controller
     public function update(Request $request, Crop $crop): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:crops,name,'.$crop->id],
+            'name' => ['required', 'string', 'max:255', Rule::unique('crops', 'name')->whereNull('deleted_at')->ignore($crop->id)],
             'category' => ['required', 'string', 'max:100'],
             'estimated_harvest_days' => ['required', 'integer', 'min:1', 'max:1000'],
             'planting_guide' => ['nullable', 'string', 'max:2000'],

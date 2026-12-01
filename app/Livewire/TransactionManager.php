@@ -109,9 +109,15 @@ class TransactionManager extends Component
     {
         $isAdmin = Auth::check() && Auth::user()->isAdmin() && $this->isAdmin;
         $baseQuery = $isAdmin ? Transaction::query() : Transaction::where('user_id', Auth::id());
+        $totals = $baseQuery
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as total_income,
+                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as total_expense"
+            )
+            ->first();
 
-        $totalIncome = (clone $baseQuery)->where('type', 'income')->sum('amount');
-        $totalExpense = (clone $baseQuery)->where('type', 'expense')->sum('amount');
+        $totalIncome = (float) ($totals->total_income ?? 0);
+        $totalExpense = (float) ($totals->total_expense ?? 0);
         $netProfit = $totalIncome - $totalExpense;
 
         $listQuery = $isAdmin ? Transaction::with('user') : Transaction::where('user_id', Auth::id());

@@ -59,9 +59,9 @@
                                         <h4 class="font-bold text-gray-900 text-sm">{{ $land->name }}</h4>
                                         <div class="text-xs text-gray-500 mt-0.5">Luas: {{ $land->formatted_area_size }} &bull; {{ $land->location }}</div>
                                     </div>
-                                    <div class="p-1 bg-white border border-gray-200 rounded shrink-0">
-                                        {!! SimpleSoftwareIO\QrCode\Facades\QrCode::size(40)->generate($land->qr_code_text) !!}
-                                    </div>
+                                    <a href="{{ route('lands.show', $land) }}" class="px-2.5 py-1.5 bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-semibold rounded-lg shrink-0 transition">
+                                        Lihat QR
+                                    </a>
                                 </div>
                             @endforeach
                         </div>

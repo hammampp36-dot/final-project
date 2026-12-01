@@ -101,7 +101,7 @@ class CropManager extends Component
         }
 
         $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255', Rule::unique('crops', 'name')->ignore($this->editingCropId)],
+            'name' => ['required', 'string', 'max:255', Rule::unique('crops', 'name')->whereNull('deleted_at')->ignore($this->editingCropId)],
             'category' => ['required', 'string', 'max:100'],
             'estimated_harvest_days' => ['required', 'integer', 'min:1', 'max:1000'],
             'planting_guide' => ['required', 'string', 'max:2000'],

@@ -25,13 +25,29 @@ class AdminDashboardController extends Controller
         $totalLands = Land::count();
         $totalCrops = Crop::count();
 
-        $totalIncome = (float) Transaction::where('type', 'income')->sum('amount');
-        $totalExpense = (float) Transaction::where('type', 'expense')->sum('amount');
+        $transactionStats = Transaction::query()
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as total_income,
+                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as total_expense"
+            )
+            ->first();
+
+        $totalIncome = (float) ($transactionStats->total_income ?? 0);
+        $totalExpense = (float) ($transactionStats->total_expense ?? 0);
         $netProfit = $totalIncome - $totalExpense;
 
-        $totalSchedules = Schedule::count();
-        $totalPendingSchedules = Schedule::where('status', 'pending')->count();
-        $totalOverdueSchedules = Schedule::where('status', 'pending')->whereDate('scheduled_date', '<', $today)->count();
+        $scheduleStats = Schedule::query()
+            ->selectRaw(
+                "COUNT(*) as total_schedules,
+                SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+                SUM(CASE WHEN status = 'pending' AND DATE(scheduled_date) < ? THEN 1 ELSE 0 END) as overdue_count",
+                [$today]
+            )
+            ->first();
+
+        $totalSchedules = (int) ($scheduleStats->total_schedules ?? 0);
+        $totalPendingSchedules = (int) ($scheduleStats->pending_count ?? 0);
+        $totalOverdueSchedules = (int) ($scheduleStats->overdue_count ?? 0);
 
         // 5 Petani Terbaru
         $recentFarmers = User::where('role', 'user')

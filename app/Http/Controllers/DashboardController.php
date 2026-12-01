@@ -21,12 +21,30 @@ class DashboardController extends Controller
         }
 
         $totalLands = $user->lands()->count();
-        $totalSchedules = $user->schedules()->count();
-        $pendingSchedulesCount = $user->schedules()->where('status', 'pending')->count();
-        $completedSchedulesCount = $user->schedules()->where('status', 'completed')->count();
 
-        $totalIncome = (float) $user->transactions()->where('type', 'income')->sum('amount');
-        $totalExpense = (float) $user->transactions()->where('type', 'expense')->sum('amount');
+        // Conditional aggregate for schedule counts (replaces 3 COUNT queries)
+        $scheduleStats = $user->schedules()
+            ->selectRaw(
+                "COUNT(*) as total_schedules,
+                SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_count"
+            )
+            ->first();
+
+        $totalSchedules = (int) ($scheduleStats->total_schedules ?? 0);
+        $pendingSchedulesCount = (int) ($scheduleStats->pending_count ?? 0);
+        $completedSchedulesCount = (int) ($scheduleStats->completed_count ?? 0);
+
+        // Conditional aggregate for transaction sums (replaces 2 SUM queries)
+        $transactionStats = $user->transactions()
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as total_income,
+                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as total_expense"
+            )
+            ->first();
+
+        $totalIncome = (float) ($transactionStats->total_income ?? 0);
+        $totalExpense = (float) ($transactionStats->total_expense ?? 0);
         $netProfit = $totalIncome - $totalExpense;
 
         $upcomingSchedules = $user->schedules()

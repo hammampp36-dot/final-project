@@ -51,7 +51,7 @@ class ScheduleController extends Controller
      */
     public function create(): View
     {
-        $crops = Crop::orderBy('name')->get();
+        $crops = Crop::cachedMasterList();
         $lands = Auth::user()->lands()->orderBy('name')->get();
 
         return view('schedules.create', compact('crops', 'lands'));

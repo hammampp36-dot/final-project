@@ -245,9 +245,9 @@
                                             <div class="font-bold text-gray-800 text-xs">{{ $land->name }}</div>
                                             <div class="text-[11px] text-gray-500 mt-0.5">{{ $land->formatted_area_size }} &bull; {{ Str::limit($land->location, 20) }}</div>
                                         </div>
-                                        <div class="p-1 bg-white border border-gray-200 rounded shrink-0">
-                                            {!! SimpleSoftwareIO\QrCode\Facades\QrCode::size(36)->generate($land->qr_code_text) !!}
-                                        </div>
+                                        <a href="{{ route('lands.show', $land) }}" class="px-2.5 py-1.5 bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold rounded-lg shrink-0 transition">
+                                            Lihat QR
+                                        </a>
                                     </div>
                                 @endforeach
                             </div>

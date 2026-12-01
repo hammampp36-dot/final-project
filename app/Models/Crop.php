@@ -2,13 +2,53 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 
 class Crop extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
+
+    public const MASTER_LIST_CACHE_KEY = 'crops.master_list';
+
+    /**
+     * Invalidate the cached crop master list whenever crops change.
+     */
+    protected static function booted(): void
+    {
+        static::saved(fn () => static::clearMasterListCache());
+        static::deleted(fn () => static::clearMasterListCache());
+        static::restored(fn () => static::clearMasterListCache());
+    }
+
+    /**
+     * Retrieve the ordered crop master list from cache (10-minute TTL).
+     *
+     * @return Collection<int, Crop>
+     */
+    public static function cachedMasterList(): Collection
+    {
+        /** @var Collection<int, Crop> $crops */
+        $crops = Cache::remember(
+            self::MASTER_LIST_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): Collection => static::query()->orderBy('name')->get()
+        );
+
+        return $crops;
+    }
+
+    /**
+     * Clear the cached crop master list.
+     */
+    public static function clearMasterListCache(): void
+    {
+        Cache::forget(self::MASTER_LIST_CACHE_KEY);
+    }
 
     /**
      * The attributes that are mass assignable.

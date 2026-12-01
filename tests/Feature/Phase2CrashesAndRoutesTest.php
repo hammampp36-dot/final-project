@@ -126,7 +126,8 @@ test('manual schedule without crop saves, renders Umum safely, and deleting crop
         'status' => 'pending',
     ]);
 
-    $crop->delete();
+    // Force-deleting a crop nulls schedules.crop_id via DB nullOnDelete instead of deleting the schedule
+    $crop->forceDelete();
 
     expect($linkedSchedule->fresh())->not->toBeNull();
     expect($linkedSchedule->fresh()->crop_id)->toBeNull();

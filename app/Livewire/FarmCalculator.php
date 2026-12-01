@@ -44,7 +44,7 @@ class FarmCalculator extends Component
         $requestedCropId = request()->query('crop_id') ? (int) request()->query('crop_id') : $cropId;
         $requestedArea = request()->query('area') !== null ? (float) request()->query('area') : $area;
 
-        $firstCrop = Crop::orderBy('name')->first();
+        $firstCrop = Crop::cachedMasterList()->first();
         $this->selectedCropId = $requestedCropId ?: $firstCrop?->id;
         $this->areaM2 = $requestedArea > 0 ? $requestedArea : 1000;
     }
@@ -94,7 +94,7 @@ class FarmCalculator extends Component
      */
     public function getCalculationProperty(): ?array
     {
-        $selectedCrop = Crop::find($this->selectedCropId);
+        $selectedCrop = Crop::cachedMasterList()->firstWhere('id', $this->selectedCropId);
 
         if (! $selectedCrop || $this->areaM2 === null || $this->areaM2 <= 0) {
             return null;
@@ -144,7 +144,7 @@ class FarmCalculator extends Component
 
     public function render(): View
     {
-        $crops = Crop::orderBy('name')->get();
+        $crops = Crop::cachedMasterList();
         $userLands = Auth::check() ? Land::where('user_id', Auth::id())->orderBy('name')->get() : collect();
 
         return view('livewire.farm-calculator', [

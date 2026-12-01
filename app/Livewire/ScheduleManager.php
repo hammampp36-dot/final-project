@@ -144,10 +144,10 @@ class ScheduleManager extends Component
     public function render(): View
     {
         $isAdmin = Auth::check() && Auth::user()->isAdmin() && $this->isAdmin;
-        $crops = Crop::orderBy('name')->get();
+        $crops = Crop::cachedMasterList();
         $lands = $isAdmin ? Land::orderBy('name')->get() : Land::where('user_id', Auth::id())->orderBy('name')->get();
 
-        $selectedCrop = $this->crop_id ? Crop::find($this->crop_id) : null;
+        $selectedCrop = $this->crop_id ? $crops->firstWhere('id', $this->crop_id) : null;
         $estimatedHarvest = null;
 
         if ($selectedCrop && $this->planting_date) {
@@ -162,6 +162,7 @@ class ScheduleManager extends Component
         $query = $isAdmin ? Schedule::with(['crop', 'land', 'user']) : Schedule::with(['crop', 'land'])->where('user_id', Auth::id());
 
         $today = today();
+        $todayDate = $today->format('Y-m-d');
 
         // Apply Tab Filter
         if ($this->activeTab === 'pending') {
@@ -176,13 +177,18 @@ class ScheduleManager extends Component
 
         $schedules = $query->orderBy('scheduled_date', 'asc')->paginate(15);
 
-        // Calculate counts for tabs
+        // Single conditional aggregate query for all 5 tab counters
         $baseQuery = $isAdmin ? Schedule::query() : Schedule::where('user_id', Auth::id());
-        $allCount = (clone $baseQuery)->count();
-        $pendingCount = (clone $baseQuery)->where('status', 'pending')->count();
-        $todayCount = (clone $baseQuery)->whereDate('scheduled_date', $today)->count();
-        $overdueCount = (clone $baseQuery)->where('status', 'pending')->whereDate('scheduled_date', '<', $today)->count();
-        $completedCount = (clone $baseQuery)->where('status', 'completed')->count();
+        $aggregates = $baseQuery
+            ->selectRaw(
+                "COUNT(*) as all_count,
+                SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+                SUM(CASE WHEN DATE(scheduled_date) = ? THEN 1 ELSE 0 END) as today_count,
+                SUM(CASE WHEN status = 'pending' AND DATE(scheduled_date) < ? THEN 1 ELSE 0 END) as overdue_count,
+                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_count",
+                [$todayDate, $todayDate]
+            )
+            ->first();
 
         return view('livewire.schedule-manager', [
             'crops' => $crops,
@@ -192,11 +198,11 @@ class ScheduleManager extends Component
             'schedules' => $schedules,
             'isAdmin' => $isAdmin,
             'counts' => [
-                'all' => $allCount,
-                'pending' => $pendingCount,
-                'today' => $todayCount,
-                'overdue' => $overdueCount,
-                'completed' => $completedCount,
+                'all' => (int) ($aggregates->all_count ?? 0),
+                'pending' => (int) ($aggregates->pending_count ?? 0),
+                'today' => (int) ($aggregates->today_count ?? 0),
+                'overdue' => (int) ($aggregates->overdue_count ?? 0),
+                'completed' => (int) ($aggregates->completed_count ?? 0),
             ],
         ]);
     }
