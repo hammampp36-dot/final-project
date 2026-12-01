@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Transaction;
+use App\Services\FinanceExportService;
 use App\Services\TransactionService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -30,16 +33,76 @@ class TransactionController extends Controller
     }
 
     /**
-     * Export all user transactions to a CSV file.
+     * Export user transactions (with optional date/month filters) to a CSV file.
      */
-    public function exportCsv(TransactionService $transactionService): StreamedResponse
+    public function exportCsv(Request $request, TransactionService $transactionService): StreamedResponse
     {
-        $transactions = Auth::user()->transactions()->latest('transaction_date')->get();
+        $month = $request->query('month');
+        $dateFrom = $request->query('date_from');
+        $dateTo = $request->query('date_to');
+
+        $query = Auth::user()->transactions()->latest('transaction_date');
+        $transactionService->applyDateFilters(
+            $query,
+            is_string($month) ? $month : null,
+            is_string($dateFrom) ? $dateFrom : null,
+            is_string($dateTo) ? $dateTo : null
+        );
 
         return $transactionService->exportCsv(
-            $transactions,
+            $query->get(),
             includeFarmerColumns: false,
             filename: 'laporan-keuangan-agrismart-'.date('Y-m-d').'.csv'
+        );
+    }
+
+    /**
+     * Export user transactions to a formatted Excel (.xlsx) workbook.
+     */
+    public function exportExcel(
+        Request $request,
+        TransactionService $transactionService,
+        FinanceExportService $financeExportService
+    ): Response {
+        $month = is_string($request->query('month')) ? $request->query('month') : null;
+        $dateFrom = is_string($request->query('date_from')) ? $request->query('date_from') : null;
+        $dateTo = is_string($request->query('date_to')) ? $request->query('date_to') : null;
+
+        $query = Auth::user()->transactions()->latest('transaction_date');
+        $transactionService->applyDateFilters($query, $month, $dateFrom, $dateTo);
+        $summary = $transactionService->summarize(Auth::user(), $month, $dateFrom, $dateTo);
+
+        return $financeExportService->exportExcel(
+            $query->get(),
+            $summary,
+            includeFarmerColumns: false,
+            title: 'Laporan Keuangan Pertanian - '.Auth::user()->name,
+            filename: 'laporan-keuangan-agrismart-'.date('Y-m-d').'.xlsx'
+        );
+    }
+
+    /**
+     * Export user transactions to a formatted PDF report.
+     */
+    public function exportPdf(
+        Request $request,
+        TransactionService $transactionService,
+        FinanceExportService $financeExportService
+    ): Response {
+        $month = is_string($request->query('month')) ? $request->query('month') : null;
+        $dateFrom = is_string($request->query('date_from')) ? $request->query('date_from') : null;
+        $dateTo = is_string($request->query('date_to')) ? $request->query('date_to') : null;
+
+        $query = Auth::user()->transactions()->latest('transaction_date');
+        $transactionService->applyDateFilters($query, $month, $dateFrom, $dateTo);
+        $summary = $transactionService->summarize(Auth::user(), $month, $dateFrom, $dateTo);
+
+        return $financeExportService->exportPdf(
+            $query->get(),
+            $summary,
+            includeFarmerColumns: false,
+            title: 'Laporan Keuangan Pertanian - '.Auth::user()->name,
+            filename: 'laporan-keuangan-agrismart-'.date('Y-m-d').'.pdf'
         );
     }
 

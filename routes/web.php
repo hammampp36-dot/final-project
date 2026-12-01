@@ -14,6 +14,7 @@ use App\Http\Controllers\TransactionController;
 use App\Livewire\CropManager;
 use App\Livewire\FarmCalculator;
 use App\Livewire\FarmerSearch;
+use App\Livewire\HarvestManager;
 use App\Livewire\LandManager;
 use App\Livewire\ScheduleManager;
 use App\Livewire\TransactionManager;
@@ -66,12 +67,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // 2.5 Modul Kalkulator Kebutuhan Tani Presisi (Full Livewire)
     Route::get('/calculator', FarmCalculator::class)->name('calculator.index');
 
-    // 2.6 Modul Keuangan Kas Petani & Ekspor CSV (Full Livewire)
+    // 2.6 Modul Keuangan Kas Petani & Ekspor CSV/Excel/PDF (Full Livewire)
     Route::get('/transactions', TransactionManager::class)->name('transactions.index');
     Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
     Route::get('/transactions/export', [TransactionController::class, 'exportCsv'])->name('transactions.export');
+    Route::get('/transactions/export/excel', [TransactionController::class, 'exportExcel'])->name('transactions.export.excel');
+    Route::get('/transactions/export/pdf', [TransactionController::class, 'exportPdf'])->name('transactions.export.pdf');
     Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
+
+    // 2.7 Modul Catatan Hasil Panen Aktual per Lahan/Siklus (Full Livewire)
+    Route::get('/harvests', HarvestManager::class)->name('harvests.index');
 });
 
 // ==========================================
@@ -93,9 +99,11 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         // 3.1 Executive Agro Dashboard
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-        // 3.2 Data Petani (Full Livewire Live Search)
+        // 3.2 Data Petani (Full Livewire Live Search + Edit & Suspend)
         Route::get('/users', FarmerSearch::class)->name('users.index');
         Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');
+        Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+        Route::patch('/users/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->name('users.toggle-active');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 
         // 3.3 Master Katalog Tanaman (Full Livewire CRUD)
@@ -111,13 +119,18 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::patch('/schedules/{schedule}/toggle', [AdminScheduleController::class, 'toggleStatus'])->name('schedules.toggle');
         Route::delete('/schedules/{schedule}', [AdminScheduleController::class, 'destroy'])->name('schedules.destroy');
 
-        // 3.6 Master Kas Global & Ekspor Laporan CSV (Full Livewire)
+        // 3.6 Master Kas Global & Ekspor Laporan CSV/Excel/PDF (Full Livewire)
         Route::get('/transactions', TransactionManager::class)->name('transactions.index');
         Route::get('/transactions/export', [AdminTransactionController::class, 'exportCsv'])->name('transactions.export');
+        Route::get('/transactions/export/excel', [AdminTransactionController::class, 'exportExcel'])->name('transactions.export.excel');
+        Route::get('/transactions/export/pdf', [AdminTransactionController::class, 'exportPdf'])->name('transactions.export.pdf');
         Route::delete('/transactions/{transaction}', [AdminTransactionController::class, 'destroy'])->name('transactions.destroy');
 
         // 3.7 Kalkulator Makro Skala Besar (Full Livewire)
         Route::get('/calculator', FarmCalculator::class)->name('calculator');
+
+        // 3.8 Supervisi Hasil Panen Aktual Global (Full Livewire)
+        Route::get('/harvests', HarvestManager::class)->name('harvests.index');
     });
 
 // ==========================================

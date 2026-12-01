@@ -162,8 +162,24 @@
                                 Referensi harga pasar: Rp {{ number_format($calculation['price_per_kg'], 0, ',', '.') }}/Kg &times; {{ number_format($calculation['harvest_yield_kg'], 1, ',', '.') }} Kg
                             </p>
                         </div>
-                        <div class="px-4 py-2 rounded-2xl bg-white/15 text-xs font-semibold backdrop-blur-sm self-start sm:self-center">
-                            Simulasi Bruto (Belum termasuk biaya operasional)
+                        <div class="flex flex-col sm:items-end gap-2 self-start sm:self-center">
+                            <div class="px-4 py-2 rounded-2xl bg-white/15 text-xs font-semibold backdrop-blur-sm">
+                                Simulasi Bruto (Belum termasuk biaya operasional)
+                            </div>
+                            @if (! Auth::user()?->isAdmin())
+                                <a
+                                    href="{{ route('transactions.index', [
+                                        'create' => 1,
+                                        'type' => 'income',
+                                        'category' => 'Penjualan Hasil Panen',
+                                        'amount' => (int) $calculation['estimated_revenue'],
+                                        'description' => 'Estimasi panen '.$calculation['crop']->name.' ('.number_format($calculation['area'], 0, ',', '.').' m²)',
+                                    ]) }}"
+                                    class="inline-flex items-center px-3.5 py-2 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-bold shadow-sm transition"
+                                >
+                                    + Catat Estimasi ke Buku Kas
+                                </a>
+                            @endif
                         </div>
                     </div>
                 @endif

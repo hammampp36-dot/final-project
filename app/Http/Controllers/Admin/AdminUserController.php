@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\TransactionService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminUserController extends Controller
@@ -26,6 +28,47 @@ class AdminUserController extends Controller
         ['totalIncome' => $totalIncome, 'totalExpense' => $totalExpense, 'netProfit' => $netProfit] = $transactionService->summarize($user);
 
         return view('admin.users.show', compact('user', 'totalIncome', 'totalExpense', 'netProfit'));
+    }
+
+    /**
+     * Update a farmer's profile information (name and email).
+     */
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        abort_if($user->isAdmin(), 403, 'Tidak dapat mengubah profil administrator melalui menu ini.');
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'string',
+                'lowercase',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+        ]);
+
+        $user->update($validated);
+
+        return redirect()->route('admin.users.show', $user)
+            ->with('success', "Profil petani {$user->name} berhasil diperbarui.");
+    }
+
+    /**
+     * Suspend or reactivate a farmer account.
+     */
+    public function toggleActive(User $user): RedirectResponse
+    {
+        abort_if($user->isAdmin(), 403, 'Tidak dapat menangguhkan akun administrator.');
+
+        $user->update([
+            'is_active' => ! $user->isActive(),
+        ]);
+
+        $statusLabel = $user->isActive() ? 'diaktifkan kembali' : 'ditangguhkan';
+
+        return back()->with('success', "Akun petani {$user->name} berhasil {$statusLabel}.");
     }
 
     /**

@@ -284,7 +284,7 @@ test('admin transactions shows single csv export button and clear audit permissi
         ->assertDontSee('+ Catat Transaksi Baru')
         ->getContent();
 
-    expect(substr_count($html, route('admin.transactions.export')))->toBe(1);
+    expect(substr_count($html, 'href="'.route('admin.transactions.export').'"'))->toBe(1);
 });
 
 test('farm calculator service and transaction service encapsulate business logic cleanly', function () {

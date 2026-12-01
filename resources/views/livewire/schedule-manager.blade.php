@@ -417,6 +417,19 @@
                         </div>
 
                         <div class="flex items-center gap-1 shrink-0">
+                            @if (! $isAdmin && str_contains(strtolower($item->activity_name), 'panen'))
+                                <a
+                                    href="{{ route('transactions.index', [
+                                        'create' => 1,
+                                        'type' => 'income',
+                                        'category' => 'Penjualan Hasil Panen',
+                                        'description' => 'Hasil panen: '.$item->activity_name.($item->land ? ' ('.$item->land->name.')' : ''),
+                                    ]) }}"
+                                    class="px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition whitespace-nowrap"
+                                >
+                                    + Catat Kas Panen
+                                </a>
+                            @endif
                             <button
                                 type="button"
                                 wire:click="editSchedule({{ $item->id }})"

@@ -8,25 +8,77 @@
                     </svg>
                 </a>
                 <div class="min-w-0">
-                    <h2 class="font-extrabold text-xl sm:text-2xl text-gray-900 leading-tight break-words">
-                        Detail Petani: {{ $user->name }}
-                    </h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="font-extrabold text-xl sm:text-2xl text-gray-900 leading-tight break-words">
+                            Detail Petani: {{ $user->name }}
+                        </h2>
+                        @if ($user->isActive())
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                Aktif
+                            </span>
+                        @else
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+                                Ditangguhkan
+                            </span>
+                        @endif
+                    </div>
                     <p class="text-sm text-gray-500 mt-0.5">Monitoring komprehensif data lahan, agenda, dan keuangan petani mitra.</p>
                 </div>
             </div>
 
-            <form action="{{ route('admin.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Hapus seluruh akun petani ini?');" class="shrink-0">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition">
-                    Hapus Akun Petani
-                </button>
-            </form>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <form action="{{ route('admin.users.toggle-active', $user) }}" method="POST">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="px-4 py-2 {{ $user->isActive() ? 'bg-amber-50 hover:bg-amber-100 text-amber-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white' }} font-bold text-xs rounded-xl transition">
+                        {{ $user->isActive() ? 'Tangguhkan Akun' : 'Aktifkan Akun' }}
+                    </button>
+                </form>
+
+                <form action="{{ route('admin.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Hapus seluruh akun petani ini?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition">
+                        Hapus Akun Petani
+                    </button>
+                </form>
+            </div>
         </div>
     </x-slot>
 
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            @if (session('success'))
+                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            <!-- Edit Profil Petani (Admin) -->
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
+                <h3 class="font-bold text-gray-900 text-base mb-1">Edit Profil Akun Petani</h3>
+                <p class="text-xs text-gray-500 mb-4">Perbarui nama lengkap atau alamat email petani mitra secara langsung.</p>
+                <form action="{{ route('admin.users.update', $user) }}" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                    @csrf
+                    @method('PUT')
+                    <div>
+                        <label for="farmer_name" class="block text-xs font-bold text-gray-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="farmer_name" name="name" value="{{ old('name', $user->name) }}" required class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                        @error('name') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="farmer_email" class="block text-xs font-bold text-gray-700 mb-1">Alamat Email</label>
+                        <input type="email" id="farmer_email" name="email" value="{{ old('email', $user->email) }}" required class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                        @error('email') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full md:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                            Simpan Profil Petani
+                        </button>
+                    </div>
+                </form>
+            </div>
 
             <!-- 3 Kartu Keuangan Petani -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">

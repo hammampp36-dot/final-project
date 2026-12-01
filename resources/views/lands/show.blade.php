@@ -102,6 +102,9 @@
                             <a href="{{ route('schedules.index', ['create' => 1, 'land_id' => $land->id]) }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl transition inline-flex items-center">
                                 + Buat Jadwal Tanam di Lahan Ini
                             </a>
+                            <a href="{{ route('harvests.index', ['create' => 1, 'land_id' => $land->id]) }}" class="px-4 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-medium text-sm rounded-xl transition inline-flex items-center">
+                                + Catat Hasil Panen Lahan Ini
+                            </a>
                             @php
                                 $scheduleCount = $land->schedules->count();
                                 $confirmDeleteLand = $scheduleCount > 0

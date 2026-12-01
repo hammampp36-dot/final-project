@@ -23,18 +23,25 @@ class DashboardController extends Controller
 
         $totalLands = $user->lands()->count();
 
-        // Conditional aggregate for schedule counts (replaces 3 COUNT queries)
+        $todayDate = today()->format('Y-m-d');
+
+        // Conditional aggregate for schedule counts (single query for total, pending, completed, today, overdue)
         $scheduleStats = $user->schedules()
             ->selectRaw(
                 "COUNT(*) as total_schedules,
                 SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
-                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_count"
+                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_count,
+                SUM(CASE WHEN status = 'pending' AND DATE(scheduled_date) = ? THEN 1 ELSE 0 END) as today_count,
+                SUM(CASE WHEN status = 'pending' AND DATE(scheduled_date) < ? THEN 1 ELSE 0 END) as overdue_count",
+                [$todayDate, $todayDate]
             )
             ->first();
 
         $totalSchedules = (int) ($scheduleStats->total_schedules ?? 0);
         $pendingSchedulesCount = (int) ($scheduleStats->pending_count ?? 0);
         $completedSchedulesCount = (int) ($scheduleStats->completed_count ?? 0);
+        $todaySchedulesCount = (int) ($scheduleStats->today_count ?? 0);
+        $overdueSchedulesCount = (int) ($scheduleStats->overdue_count ?? 0);
 
         ['totalIncome' => $totalIncome, 'totalExpense' => $totalExpense, 'netProfit' => $netProfit] = $transactionService->summarize($user);
 
@@ -57,6 +64,8 @@ class DashboardController extends Controller
             'totalSchedules',
             'pendingSchedulesCount',
             'completedSchedulesCount',
+            'todaySchedulesCount',
+            'overdueSchedulesCount',
             'totalIncome',
             'totalExpense',
             'netProfit',

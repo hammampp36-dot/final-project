@@ -146,4 +146,14 @@ class Land extends Model
     {
         return $this->hasMany(Schedule::class);
     }
+
+    /**
+     * Get harvest yield records for this land.
+     *
+     * @return HasMany<Harvest, $this>
+     */
+    public function harvests(): HasMany
+    {
+        return $this->hasMany(Harvest::class);
+    }
 }

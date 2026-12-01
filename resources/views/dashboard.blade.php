@@ -9,7 +9,10 @@
                     Selamat datang kembali, <strong class="text-emerald-800">{{ Auth::user()->name }}</strong>! Kelola lahan, otomatisasi jadwal, dan pantau keuangan pertanian Anda.
                 </p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('harvests.index', ['create' => 1]) }}" class="px-4 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center">
+                    <span aria-hidden="true" class="me-1.5">🧺</span> Catat Hasil Panen
+                </a>
                 <a href="{{ route('schedules.index', ['create' => 1]) }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -27,10 +30,45 @@
             @if (session('success'))
                 <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between">
                     <div class="flex items-center">
-                        <svg class="h-5 w-5 text-emerald-600 me-2" fill="currentColor" viewBox="0 0 20 20">
+                        <svg class="h-5 w-5 text-emerald-600 me-2" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                         </svg>
                         <span>{{ session('success') }}</span>
+                    </div>
+                </div>
+            @endif
+
+            <!-- Pengingat Jadwal Jatuh Tempo Hari Ini & Terlambat -->
+            @if (($overdueSchedulesCount ?? 0) > 0 || ($todaySchedulesCount ?? 0) > 0)
+                <div role="alert" class="p-4 sm:p-5 rounded-2xl border {{ ($overdueSchedulesCount ?? 0) > 0 ? 'bg-rose-50 border-rose-200 text-rose-950' : 'bg-amber-50 border-amber-200 text-amber-950' }} flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                    <div class="flex items-start gap-3">
+                        <span aria-hidden="true" class="text-xl leading-none mt-0.5">{{ ($overdueSchedulesCount ?? 0) > 0 ? '🚨' : '⏰' }}</span>
+                        <div>
+                            <h3 class="font-bold text-sm">
+                                Pengingat Agenda Perawatan Lahan
+                            </h3>
+                            <p class="text-xs mt-0.5 leading-relaxed">
+                                @if (($overdueSchedulesCount ?? 0) > 0 && ($todaySchedulesCount ?? 0) > 0)
+                                    Anda memiliki <strong>{{ $overdueSchedulesCount }} jadwal terlambat</strong> dan <strong>{{ $todaySchedulesCount }} jadwal jatuh tempo hari ini</strong> yang belum diselesaikan.
+                                @elseif (($overdueSchedulesCount ?? 0) > 0)
+                                    Anda memiliki <strong>{{ $overdueSchedulesCount }} jadwal terlambat (overdue)</strong> yang memerlukan tindak lanjut segera.
+                                @else
+                                    Anda memiliki <strong>{{ $todaySchedulesCount }} jadwal jatuh tempo hari ini</strong> yang siap dikerjakan.
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        @if (($overdueSchedulesCount ?? 0) > 0)
+                            <a href="{{ route('schedules.index', ['timeframe' => 'overdue']) }}" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition">
+                                Tinjau Terlambat ({{ $overdueSchedulesCount }})
+                            </a>
+                        @endif
+                        @if (($todaySchedulesCount ?? 0) > 0)
+                            <a href="{{ route('schedules.index', ['timeframe' => 'today']) }}" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition">
+                                Jadwal Hari Ini ({{ $todaySchedulesCount }})
+                            </a>
+                        @endif
                     </div>
                 </div>
             @endif

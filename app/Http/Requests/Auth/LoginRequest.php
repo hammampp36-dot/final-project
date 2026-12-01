@@ -50,6 +50,15 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if (! Auth::user()?->isActive()) {
+            Auth::logout();
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda sedang dinonaktifkan sementara oleh Administrator. Hubungi dukungan Agrismart.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

@@ -10,12 +10,18 @@
                     {{ $isAdmin ? 'Audit arus kas masuk/keluar seluruh petani, otorisasi koreksi transaksi, dan ekspor CSV global.' : 'Pencatatan real-time arus kas masuk/keluar, otomatisasi laba/rugi bersih, dan perlindungan audit integritas kas.' }}
                 </p>
             </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ $isAdmin ? route('admin.transactions.export') : route('transactions.export') }}" class="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 border border-emerald-200 text-emerald-800 font-semibold text-xs rounded-xl shadow-sm transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ $isAdmin ? route('admin.transactions.export', $exportParams) : route('transactions.export', $exportParams) }}" class="inline-flex items-center px-3.5 py-2 bg-white hover:bg-gray-50 border border-emerald-200 text-emerald-800 font-semibold text-xs rounded-xl shadow-sm transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5 text-emerald-600" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    Unduh Rekap CSV
+                    CSV
+                </a>
+                <a href="{{ $isAdmin ? route('admin.transactions.export.excel', $exportParams) : route('transactions.export.excel', $exportParams) }}" class="inline-flex items-center px-3.5 py-2 bg-white hover:bg-gray-50 border border-teal-200 text-teal-800 font-semibold text-xs rounded-xl shadow-sm transition">
+                    Excel (.xlsx)
+                </a>
+                <a href="{{ $isAdmin ? route('admin.transactions.export.pdf', $exportParams) : route('transactions.export.pdf', $exportParams) }}" class="inline-flex items-center px-3.5 py-2 bg-white hover:bg-gray-50 border border-rose-200 text-rose-800 font-semibold text-xs rounded-xl shadow-sm transition">
+                    Laporan PDF
                 </a>
             </div>
         </div>
@@ -94,43 +100,132 @@
         </div>
 
         <!-- Action & Filter Bar -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <!-- Filter Pills -->
-            <div class="flex flex-wrap items-center gap-2">
-                <button
-                    wire:click="$set('filterType', 'all')"
-                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'all' ? 'bg-gray-900 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
-                >
-                    Semua Transaksi
-                </button>
-                <button
-                    wire:click="$set('filterType', 'income')"
-                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'income' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}"
-                >
-                    Pemasukan
-                </button>
-                <button
-                    wire:click="$set('filterType', 'expense')"
-                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'expense' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-700 hover:bg-rose-100' }}"
-                >
-                    Pengeluaran
-                </button>
-            </div>
-
-            @if (!$isAdmin)
-                <div class="flex items-center gap-3">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap items-center gap-2">
                     <button
-                        wire:click="toggleForm"
-                        class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                        type="button"
+                        wire:click="$set('filterType', 'all')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'all' ? 'bg-gray-900 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
                     >
-                        <svg class="w-3.5 h-3.5 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                        </svg>
-                        {{ $showForm ? 'Tutup Formulir' : '+ Catat Transaksi Baru' }}
+                        Semua Transaksi
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="$set('filterType', 'income')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'income' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}"
+                    >
+                        Pemasukan
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="$set('filterType', 'expense')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'expense' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-700 hover:bg-rose-100' }}"
+                    >
+                        Pengeluaran
                     </button>
                 </div>
-            @endif
+
+                @if (!$isAdmin)
+                    <div class="flex items-center gap-3">
+                        <button
+                            type="button"
+                            wire:click="toggleForm"
+                            class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                        >
+                            <svg class="w-3.5 h-3.5 me-1.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            {{ $showForm ? 'Tutup Formulir' : '+ Catat Transaksi Baru' }}
+                        </button>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Date Range & Month Filters -->
+            <div class="pt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                <div>
+                    <label for="filterMonth" class="block text-[11px] font-bold text-gray-600 mb-1">Filter Bulan</label>
+                    <input
+                        id="filterMonth"
+                        type="month"
+                        wire:model.live="filterMonth"
+                        class="w-full rounded-xl border-gray-300 text-xs focus:border-emerald-500 focus:ring-emerald-500"
+                    />
+                </div>
+                <div>
+                    <label for="dateFrom" class="block text-[11px] font-bold text-gray-600 mb-1">Dari Tanggal</label>
+                    <input
+                        id="dateFrom"
+                        type="date"
+                        wire:model.live="dateFrom"
+                        class="w-full rounded-xl border-gray-300 text-xs focus:border-emerald-500 focus:ring-emerald-500"
+                    />
+                </div>
+                <div>
+                    <label for="dateTo" class="block text-[11px] font-bold text-gray-600 mb-1">Sampai Tanggal</label>
+                    <input
+                        id="dateTo"
+                        type="date"
+                        wire:model.live="dateTo"
+                        class="w-full rounded-xl border-gray-300 text-xs focus:border-emerald-500 focus:ring-emerald-500"
+                    />
+                </div>
+                <div>
+                    <button
+                        type="button"
+                        wire:click="resetDateFilters"
+                        class="w-full px-3.5 py-2 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition"
+                    >
+                        Reset Filter Tanggal
+                    </button>
+                </div>
+            </div>
         </div>
+
+        <!-- Simple Income vs Expense Monthly Bar Chart -->
+        @if (count($chartSeries) > 0)
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-900">Grafik Pemasukan vs Pengeluaran</h3>
+                        <p class="text-xs text-gray-500">Perbandingan arus kas per bulan berdasarkan filter aktif.</p>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs font-semibold">
+                        <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                            <span class="w-3 h-3 rounded bg-emerald-500 inline-block" aria-hidden="true"></span> Pemasukan
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-rose-700">
+                            <span class="w-3 h-3 rounded bg-rose-500 inline-block" aria-hidden="true"></span> Pengeluaran
+                        </span>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    @foreach ($chartSeries as $point)
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span class="font-bold text-gray-800">{{ $point['label'] }}</span>
+                                <span class="text-[11px] text-gray-500">
+                                    <strong class="text-emerald-700">+Rp {{ number_format($point['income'], 0, ',', '.') }}</strong>
+                                    &bull;
+                                    <strong class="text-rose-600">-Rp {{ number_format($point['expense'], 0, ',', '.') }}</strong>
+                                </span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
+                                    <div class="bg-emerald-500 h-2.5 rounded-full transition-all" style="width: {{ $point['incomePct'] }}%"></div>
+                                </div>
+                                <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
+                                    <div class="bg-rose-500 h-2.5 rounded-full transition-all" style="width: {{ $point['expensePct'] }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         <!-- Livewire Form: Catat Transaksi -->
         @if ($showForm && !$isAdmin)

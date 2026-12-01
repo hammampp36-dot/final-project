@@ -97,4 +97,14 @@ class Crop extends Model
     {
         return $this->hasMany(Schedule::class);
     }
+
+    /**
+     * Get harvest yield records for this crop.
+     *
+     * @return HasMany<Harvest, $this>
+     */
+    public function harvests(): HasMany
+    {
+        return $this->hasMany(Harvest::class);
+    }
 }

@@ -38,6 +38,26 @@ class FarmerSearch extends Component
         $this->resetPage();
     }
 
+    public function toggleActive(int $userId): void
+    {
+        if (! Auth::user()?->isAdmin()) {
+            abort(403);
+        }
+
+        $farmer = User::findOrFail($userId);
+
+        if ($farmer->isAdmin()) {
+            abort(403, 'Tidak dapat menangguhkan akun administrator.');
+        }
+
+        $farmer->update([
+            'is_active' => ! $farmer->isActive(),
+        ]);
+
+        $statusLabel = $farmer->isActive() ? 'diaktifkan kembali' : 'ditangguhkan';
+        session()->flash('success', "Akun petani {$farmer->name} berhasil {$statusLabel}.");
+    }
+
     public function render()
     {
         if (! Auth::user()?->isAdmin()) {

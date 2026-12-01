@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
+use App\Services\FinanceExportService;
 use App\Services\TransactionService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminTransactionController extends Controller
@@ -25,14 +28,69 @@ class AdminTransactionController extends Controller
     /**
      * Export all system transactions to CSV.
      */
-    public function exportCsv(TransactionService $transactionService): StreamedResponse
+    public function exportCsv(Request $request, TransactionService $transactionService): StreamedResponse
     {
-        $transactions = Transaction::with('user')->latest('transaction_date')->get();
+        $month = is_string($request->query('month')) ? $request->query('month') : null;
+        $dateFrom = is_string($request->query('date_from')) ? $request->query('date_from') : null;
+        $dateTo = is_string($request->query('date_to')) ? $request->query('date_to') : null;
+
+        $query = Transaction::with('user')->latest('transaction_date');
+        $transactionService->applyDateFilters($query, $month, $dateFrom, $dateTo);
 
         return $transactionService->exportCsv(
-            $transactions,
+            $query->get(),
             includeFarmerColumns: true,
             filename: 'laporan-kas-global-agrismart-'.date('Y-m-d').'.csv'
+        );
+    }
+
+    /**
+     * Export all system transactions to formatted Excel (.xlsx).
+     */
+    public function exportExcel(
+        Request $request,
+        TransactionService $transactionService,
+        FinanceExportService $financeExportService
+    ): Response {
+        $month = is_string($request->query('month')) ? $request->query('month') : null;
+        $dateFrom = is_string($request->query('date_from')) ? $request->query('date_from') : null;
+        $dateTo = is_string($request->query('date_to')) ? $request->query('date_to') : null;
+
+        $query = Transaction::with('user')->latest('transaction_date');
+        $transactionService->applyDateFilters($query, $month, $dateFrom, $dateTo);
+        $summary = $transactionService->summarize(null, $month, $dateFrom, $dateTo);
+
+        return $financeExportService->exportExcel(
+            $query->get(),
+            $summary,
+            includeFarmerColumns: true,
+            title: 'Laporan Kas Global Agrismart (Administrator)',
+            filename: 'laporan-kas-global-agrismart-'.date('Y-m-d').'.xlsx'
+        );
+    }
+
+    /**
+     * Export all system transactions to formatted PDF.
+     */
+    public function exportPdf(
+        Request $request,
+        TransactionService $transactionService,
+        FinanceExportService $financeExportService
+    ): Response {
+        $month = is_string($request->query('month')) ? $request->query('month') : null;
+        $dateFrom = is_string($request->query('date_from')) ? $request->query('date_from') : null;
+        $dateTo = is_string($request->query('date_to')) ? $request->query('date_to') : null;
+
+        $query = Transaction::with('user')->latest('transaction_date');
+        $transactionService->applyDateFilters($query, $month, $dateFrom, $dateTo);
+        $summary = $transactionService->summarize(null, $month, $dateFrom, $dateTo);
+
+        return $financeExportService->exportPdf(
+            $query->get(),
+            $summary,
+            includeFarmerColumns: true,
+            title: 'Laporan Kas Global Agrismart (Administrator)',
+            filename: 'laporan-kas-global-agrismart-'.date('Y-m-d').'.pdf'
         );
     }
 }
