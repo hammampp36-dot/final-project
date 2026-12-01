@@ -1,11 +1,16 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Auth\Events\Lockout;
+use Illuminate\Support\Facades\Event;
 
-test('login screen can be rendered', function () {
+test('login screen can be rendered without prefilled or demo credentials', function () {
     $response = $this->get('/login');
 
     $response->assertStatus(200);
+    $response->assertDontSee('petani@agrismart.id');
+    $response->assertDontSee('admin@agrismart.id');
+    $response->assertDontSee('value="password"', false);
 });
 
 test('users can authenticate using the login screen', function () {
@@ -20,6 +25,18 @@ test('users can authenticate using the login screen', function () {
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
+test('admins are redirected to admin dashboard after login', function () {
+    $admin = User::factory()->admin()->create();
+
+    $response = $this->post('/login', [
+        'email' => $admin->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('admin.dashboard', absolute: false));
+});
+
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 
@@ -31,7 +48,8 @@ test('users can not authenticate with invalid password', function () {
     $this->assertGuest();
 });
 
-test('users are rate limited after too many failed login attempts', function () {
+test('users are rate limited with lockout message after 6 failed login attempts', function () {
+    Event::fake([Lockout::class]);
     $user = User::factory()->create();
 
     for ($i = 0; $i < 5; $i++) {
@@ -46,7 +64,9 @@ test('users are rate limited after too many failed login attempts', function () 
         'password' => 'wrong-password',
     ]);
 
+    Event::assertDispatched(Lockout::class);
     $response->assertSessionHasErrors('email');
+    expect(session('errors')->first('email'))->toContain('Too many login attempts');
     $this->assertGuest();
 });
 

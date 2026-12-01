@@ -7,6 +7,12 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Agrismart — Production Deployment Notes
+
+### Mail & Email Verification (Required in Production)
+
+Agrismart enforces email verification (`MustVerifyEmail` + `verified` middleware) on all core farmer and administrator routes. Production environments **must** configure a working SMTP or transactional mail provider in `.env` (`MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`); otherwise newly registered users will not receive verification links and will be unable to access protected features.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

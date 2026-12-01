@@ -29,21 +29,6 @@
             <div class="bg-white rounded-3xl shadow-xl shadow-emerald-950/5 border border-emerald-100 p-8">
                 {{ $slot }}
             </div>
-
-            <!-- Quick Demo Credential Info Pill -->
-            @if (app()->isLocal())
-                <div class="mt-6 text-center text-xs text-gray-500">
-                    <p class="mb-1">Akun Percobaan Tersedia:</p>
-                    <div class="inline-flex flex-wrap justify-center gap-2 text-[11px]">
-                        <span class="bg-white/80 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-full font-mono">
-                            Petani: petani@agrismart.id
-                        </span>
-                        <span class="bg-white/80 border border-indigo-200 text-indigo-800 px-2.5 py-1 rounded-full font-mono">
-                            Admin: admin@agrismart.id
-                        </span>
-                    </div>
-                </div>
-            @endif
         </div>
     </body>
 </html>
