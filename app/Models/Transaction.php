@@ -11,6 +11,43 @@ class Transaction extends Model
     use HasFactory;
 
     /**
+     * Get the canonical transaction categories from config.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function categories(): array
+    {
+        /** @var array<string, list<string>> $categories */
+        $categories = config('agrismart.transaction_categories', self::CATEGORIES);
+
+        return $categories;
+    }
+
+    /**
+     * Fallback standardized categories (mirrored in config/agrismart.php).
+     *
+     * @var array<string, list<string>>
+     */
+    public const CATEGORIES = [
+        'income' => [
+            'Penjualan Hasil Panen',
+            'Subsidi / Bantuan Pertanian',
+            'Sewa Alsintan / Alat Tani',
+            'Penjualan Bibit / Benih',
+            'Lain-lain (Pemasukan)',
+        ],
+        'expense' => [
+            'Pembelian Pupuk & Obat',
+            'Pembelian Bibit / Benih Unggul',
+            'Upah Tenaga Kerja Tani',
+            'Bahan Bakar Mesin & Irigasi',
+            'Sewa Lahan / Alsintan',
+            'Operasional & Transportasi',
+            'Lain-lain (Pengeluaran)',
+        ],
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>

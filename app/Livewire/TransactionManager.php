@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Transaction;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -33,27 +34,13 @@ class TransactionManager extends Component
     public bool $isAdmin = false;
 
     /**
-     * @var array<string, array<int, string>>
+     * @var array<string, list<string>>
      */
-    public array $commonCategories = [
-        'income' => [
-            'Penjualan Hasil Panen',
-            'Subsidi Pertanian',
-            'Sewa Alsintan / Alat Tani',
-            'Lain-lain (Pemasukan)',
-        ],
-        'expense' => [
-            'Pembelian Pupuk & Obat',
-            'Pembelian Bibit / Benih Unggul',
-            'Upah Tenaga Kerja Tani',
-            'Bahan Bakar Mesin & Irigasi',
-            'Sewa Lahan / Alsintan',
-            'Lain-lain (Pengeluaran)',
-        ],
-    ];
+    public array $commonCategories = [];
 
     public function mount(bool $isAdmin = false): void
     {
+        $this->commonCategories = Transaction::categories();
         $this->isAdmin = Auth::check() && Auth::user()->isAdmin() && (request()->routeIs('admin.*') || request()->is('admin*') || $isAdmin);
         $this->transaction_date = now()->format('Y-m-d');
         $this->category = $this->commonCategories['expense'][0];
@@ -68,22 +55,23 @@ class TransactionManager extends Component
 
     public function toggleForm(): void
     {
+        if ($this->isAdmin) {
+            abort(403, 'Mode supervisi admin hanya digunakan untuk pemantauan dan audit transaksi.');
+        }
+
         $this->showForm = ! $this->showForm;
     }
 
     public function saveTransaction(): void
     {
-        $validated = $this->validate([
-            'type' => ['required', 'in:income,expense'],
-            'category' => ['required', 'string', 'max:255'],
-            'amount' => ['required', 'numeric', 'min:100'],
-            'transaction_date' => ['required', 'date'],
-            'description' => ['nullable', 'string', 'max:500'],
-        ], [
-            'amount.required' => 'Nominal transaksi wajib diisi.',
-            'amount.min' => 'Nominal minimal Rp 100.',
-            'category.required' => 'Kategori transaksi wajib ditentukan.',
-        ]);
+        if ($this->isAdmin) {
+            abort(403, 'Mode supervisi admin tidak diizinkan mencatat transaksi kas petani.');
+        }
+
+        $validated = $this->validate(
+            StoreTransactionRequest::transactionRules(),
+            StoreTransactionRequest::transactionMessages()
+        );
 
         Transaction::create([
             'user_id' => Auth::id(),

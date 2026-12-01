@@ -99,7 +99,7 @@
                                 <input type="number"
                                        id="amount"
                                        name="amount"
-                                       min="100"
+                                       min="1"
                                        step="any"
                                        value="{{ old('amount') }}"
                                        placeholder="Contoh: 250000"

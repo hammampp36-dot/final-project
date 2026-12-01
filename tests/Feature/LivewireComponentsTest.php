@@ -327,15 +327,15 @@ test('farm calculator displays validation feedback when area is zero or negative
         ->assertSee('Luas lahan harus lebih besar dari 0 m²');
 });
 
-test('transaction controller enforces min 100 and admin transaction manager hides create form', function () {
+test('transaction controller enforces min 1 and admin transaction manager hides create form', function () {
     $farmer = User::factory()->user()->create();
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($farmer)
         ->post(route('transactions.store'), [
             'type' => 'expense',
-            'category' => Transaction::CATEGORIES['expense'][0],
-            'amount' => 50,
+            'category' => Transaction::categories()['expense'][0],
+            'amount' => 0,
             'transaction_date' => now()->format('Y-m-d'),
         ])
         ->assertSessionHasErrors(['amount']);

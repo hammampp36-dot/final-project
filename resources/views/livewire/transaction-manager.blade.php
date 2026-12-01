@@ -163,7 +163,8 @@
                             <label class="block text-xs font-bold text-gray-700 mb-1">Jumlah Nominal (Rp)</label>
                             <input
                                 type="number"
-                                step="100"
+                                min="1"
+                                step="any"
                                 wire:model="amount"
                                 placeholder="Contoh: 250000"
                                 class="w-full text-sm rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"

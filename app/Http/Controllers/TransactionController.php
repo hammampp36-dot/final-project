@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Transaction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,24 +41,9 @@ class TransactionController extends Controller
      */
     public function create(): View
     {
-        $incomeCategories = [
-            'Penjualan Hasil Panen',
-            'Sewa Alat Mesin Pertanian',
-            'Subsidi / Bantuan Pemerintah',
-            'Penjualan Bibit / Benih',
-            'Pendapatan Lainnya',
-        ];
-
-        $expenseCategories = [
-            'Pembelian Benih / Bibit',
-            'Pembelian Pupuk Organik & Kimia',
-            'Pembelian Pestisida / Obat Hama',
-            'Upah Tenaga Kerja Tani',
-            'Sewa / Perawatan Mesin & Alat',
-            'Bahan Bakar & Irigasi',
-            'Operasional & Transportasi',
-            'Pengeluaran Lainnya',
-        ];
+        $categories = Transaction::categories();
+        $incomeCategories = $categories['income'];
+        $expenseCategories = $categories['expense'];
 
         return view('transactions.create', compact('incomeCategories', 'expenseCategories'));
     }
@@ -65,17 +51,9 @@ class TransactionController extends Controller
     /**
      * Store a newly created transaction in storage.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreTransactionRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'type' => ['required', 'in:income,expense'],
-            'category' => ['required', 'string', 'max:150'],
-            'amount' => ['required', 'numeric', 'min:1'],
-            'transaction_date' => ['required', 'date'],
-            'description' => ['nullable', 'string', 'max:500'],
-        ]);
-
-        Auth::user()->transactions()->create($validated);
+        Auth::user()->transactions()->create($request->validated());
 
         return redirect()->route('transactions.index')->with('success', 'Transaksi keuangan berhasil dicatat!');
     }
