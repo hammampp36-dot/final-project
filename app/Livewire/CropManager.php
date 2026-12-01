@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Crop;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -76,12 +77,13 @@ class CropManager extends Component
         }
 
         $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', Rule::unique('crops', 'name')->ignore($this->editingCropId)],
+            'category' => ['required', 'string', 'max:100'],
             'estimated_harvest_days' => ['required', 'integer', 'min:1', 'max:1000'],
-            'planting_guide' => ['required', 'string'],
+            'planting_guide' => ['required', 'string', 'max:2000'],
         ], [
             'name.required' => 'Nama tanaman wajib diisi.',
+            'name.unique' => 'Nama komoditas tersebut sudah terdaftar di katalog.',
             'category.required' => 'Kategori tanaman wajib diisi.',
             'estimated_harvest_days.required' => 'Estimasi masa panen wajib diisi.',
             'planting_guide.required' => 'Panduan budidaya wajib diisi.',
@@ -158,6 +160,7 @@ class CropManager extends Component
             'crops' => $crops,
             'categories' => $categories,
             'viewingCrop' => $viewingCrop,
+            'isAdmin' => Auth::check() && Auth::user()->isAdmin() && $this->isAdmin,
         ]);
     }
 }

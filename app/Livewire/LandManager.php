@@ -24,6 +24,7 @@ class LandManager extends Component
 
     public string $search = '';
 
+    #[Locked]
     public ?int $selectedLandId = null;
 
     #[Locked]
@@ -105,13 +106,15 @@ class LandManager extends Component
 
     public function showQr(int $landId): void
     {
-        $land = Land::findOrFail($landId);
+        $land = Auth::user()?->isAdmin()
+            ? Land::findOrFail($landId)
+            : Land::where('user_id', Auth::id())->find($landId);
 
-        if (! Auth::user()?->isAdmin() && $land->user_id !== Auth::id()) {
+        if (! $land) {
             abort(403, 'Akses tidak sah untuk melihat QR Code petak lahan ini.');
         }
 
-        $this->selectedLandId = $landId;
+        $this->selectedLandId = $land->id;
     }
 
     public function closeQr(): void
@@ -139,7 +142,13 @@ class LandManager extends Component
         }
 
         $lands = $query->latest()->paginate(15);
-        $selectedLand = $this->selectedLandId ? Land::find($this->selectedLandId) : null;
+        $selectedLand = null;
+
+        if ($this->selectedLandId) {
+            $selectedLand = $isAdmin
+                ? Land::find($this->selectedLandId)
+                : Land::where('user_id', Auth::id())->find($this->selectedLandId);
+        }
 
         return view('livewire.land-manager', [
             'lands' => $lands,

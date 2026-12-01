@@ -40,6 +40,10 @@ class FarmerSearch extends Component
 
     public function render()
     {
+        if (! Auth::user()?->isAdmin()) {
+            abort(403);
+        }
+
         $query = User::where('role', 'user')
             ->withCount(['lands', 'schedules', 'transactions']);
 
