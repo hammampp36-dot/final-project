@@ -38,6 +38,22 @@ class CropManager extends Component
 
     public string $planting_guide = '';
 
+    public ?float $seeds_per_hectare = null;
+
+    public ?string $seed_unit = null;
+
+    public ?float $urea_kg_per_hectare = null;
+
+    public ?float $npk_kg_per_hectare = null;
+
+    public ?float $organic_kg_per_hectare = null;
+
+    public ?float $expected_yield_kg_per_hectare = null;
+
+    public ?string $yield_unit = null;
+
+    public ?float $estimated_price_per_kg = null;
+
     public function mount(bool $isAdmin = false): void
     {
         $this->isAdmin = Auth::check() && Auth::user()->isAdmin() && (request()->routeIs('admin.*') || request()->is('admin*') || $isAdmin);
@@ -51,7 +67,7 @@ class CropManager extends Component
 
         $this->showForm = ! $this->showForm;
         if (! $this->showForm) {
-            $this->reset(['editingCropId', 'name', 'category', 'estimated_harvest_days', 'planting_guide']);
+            $this->resetFormFields();
         }
     }
 
@@ -66,7 +82,15 @@ class CropManager extends Component
         $this->name = $crop->name;
         $this->category = $crop->category;
         $this->estimated_harvest_days = $crop->estimated_harvest_days;
-        $this->planting_guide = $crop->planting_guide;
+        $this->planting_guide = $crop->planting_guide ?? '';
+        $this->seeds_per_hectare = $crop->seeds_per_hectare;
+        $this->seed_unit = $crop->seed_unit;
+        $this->urea_kg_per_hectare = $crop->urea_kg_per_hectare;
+        $this->npk_kg_per_hectare = $crop->npk_kg_per_hectare;
+        $this->organic_kg_per_hectare = $crop->organic_kg_per_hectare;
+        $this->expected_yield_kg_per_hectare = $crop->expected_yield_kg_per_hectare;
+        $this->yield_unit = $crop->yield_unit;
+        $this->estimated_price_per_kg = $crop->estimated_price_per_kg;
         $this->showForm = true;
     }
 
@@ -81,6 +105,14 @@ class CropManager extends Component
             'category' => ['required', 'string', 'max:100'],
             'estimated_harvest_days' => ['required', 'integer', 'min:1', 'max:1000'],
             'planting_guide' => ['required', 'string', 'max:2000'],
+            'seeds_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'seed_unit' => ['nullable', 'string', 'max:50'],
+            'urea_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'npk_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'organic_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'expected_yield_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'yield_unit' => ['nullable', 'string', 'max:50'],
+            'estimated_price_per_kg' => ['nullable', 'numeric', 'min:0'],
         ], [
             'name.required' => 'Nama tanaman wajib diisi.',
             'name.unique' => 'Nama komoditas tersebut sudah terdaftar di katalog.',
@@ -98,8 +130,27 @@ class CropManager extends Component
             session()->flash('success', "Komoditas baru '{$validated['name']}' berhasil ditambahkan ke katalog!");
         }
 
-        $this->reset(['editingCropId', 'name', 'category', 'estimated_harvest_days', 'planting_guide']);
+        $this->resetFormFields();
         $this->showForm = false;
+    }
+
+    private function resetFormFields(): void
+    {
+        $this->reset([
+            'editingCropId',
+            'name',
+            'category',
+            'estimated_harvest_days',
+            'planting_guide',
+            'seeds_per_hectare',
+            'seed_unit',
+            'urea_kg_per_hectare',
+            'npk_kg_per_hectare',
+            'organic_kg_per_hectare',
+            'expected_yield_kg_per_hectare',
+            'yield_unit',
+            'estimated_price_per_kg',
+        ]);
     }
 
     public function deleteCrop(int $cropId): void

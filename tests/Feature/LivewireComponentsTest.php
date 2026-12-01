@@ -18,7 +18,14 @@ test('farm calculator livewire component calculates real-time', function () {
     $user = User::factory()->create();
     $crop = Crop::firstOrCreate(
         ['name' => 'Cabai Merah'],
-        ['category' => 'Sayuran', 'estimated_harvest_days' => 90]
+        [
+            'category' => 'Sayuran',
+            'estimated_harvest_days' => 90,
+            'seeds_per_hectare' => 17000,
+            'seed_unit' => 'Batang',
+            'expected_yield_kg_per_hectare' => 12000,
+            'yield_unit' => 'Kg Cabai Segar',
+        ]
     );
 
     Livewire::actingAs($user)
@@ -236,7 +243,14 @@ test('farm calculator matches Tomat and preserves decimals from land area', func
     $user = User::factory()->user()->create();
     $crop = Crop::firstOrCreate(
         ['name' => 'Tomat'],
-        ['category' => 'Sayuran', 'estimated_harvest_days' => 75]
+        [
+            'category' => 'Sayuran',
+            'estimated_harvest_days' => 70,
+            'seeds_per_hectare' => 20000,
+            'seed_unit' => 'Batang',
+            'expected_yield_kg_per_hectare' => 25000,
+            'yield_unit' => 'Kg Buah',
+        ]
     );
 
     $land = Land::create([
@@ -274,4 +288,98 @@ test('livewire managers use pagination of 15', function () {
         ->assertViewHas('lands', function ($lands) {
             return $lands instanceof LengthAwarePaginator && $lands->perPage() === 15;
         });
+});
+
+test('schedule manager uses unified smart schedule formula without exceeding harvest days', function () {
+    $user = User::factory()->user()->create();
+    $shortCrop = Crop::firstOrCreate(
+        ['name' => 'Kangkung Cepat Panen'],
+        ['category' => 'Sayuran', 'estimated_harvest_days' => 25]
+    );
+    $plantingDate = now()->startOfDay();
+
+    Livewire::actingAs($user)
+        ->test(ScheduleManager::class)
+        ->set('crop_id', $shortCrop->id)
+        ->set('planting_date', $plantingDate->format('Y-m-d'))
+        ->call('generateSchedules')
+        ->assertHasNoErrors();
+
+    $schedules = Schedule::where('user_id', $user->id)->where('crop_id', $shortCrop->id)->get();
+    expect($schedules->count())->toBe(5); // day 0, 1, 7, 14, 25
+
+    $maxDate = $plantingDate->copy()->addDays(25);
+    foreach ($schedules as $schedule) {
+        expect($schedule->scheduled_date->lessThanOrEqualTo($maxDate))->toBeTrue();
+    }
+});
+
+test('farm calculator displays validation feedback when area is zero or negative', function () {
+    $user = User::factory()->user()->create();
+    $crop = Crop::firstOrCreate(
+        ['name' => 'Tomat'],
+        ['category' => 'Sayuran', 'estimated_harvest_days' => 75]
+    );
+
+    Livewire::actingAs($user)
+        ->test(FarmCalculator::class, ['cropId' => $crop->id, 'area' => 1000])
+        ->set('areaM2', 0)
+        ->assertSee('Luas lahan harus lebih besar dari 0 m²');
+});
+
+test('transaction controller enforces min 100 and admin transaction manager hides create form', function () {
+    $farmer = User::factory()->user()->create();
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($farmer)
+        ->post(route('transactions.store'), [
+            'type' => 'expense',
+            'category' => Transaction::CATEGORIES['expense'][0],
+            'amount' => 50,
+            'transaction_date' => now()->format('Y-m-d'),
+        ])
+        ->assertSessionHasErrors(['amount']);
+
+    Livewire::actingAs($admin)
+        ->test(TransactionManager::class, ['isAdmin' => true])
+        ->assertDontSee('+ Catat Transaksi Baru')
+        ->call('toggleForm')
+        ->assertForbidden();
+});
+
+test('schedule manager respects timeframe query parameter for admin overdue supervision', function () {
+    $admin = User::factory()->admin()->create();
+
+    Livewire::actingAs($admin)
+        ->withQueryParams(['timeframe' => 'overdue'])
+        ->test(ScheduleManager::class, ['isAdmin' => true])
+        ->assertSet('activeTab', 'overdue');
+});
+
+test('schedule manager today and overdue tabs work accurately with date casting on sqlite and mysql', function () {
+    $user = User::factory()->user()->create();
+
+    Schedule::create([
+        'user_id' => $user->id,
+        'activity_name' => 'Penyiraman Pagi Hari Ini',
+        'scheduled_date' => now()->format('Y-m-d'),
+        'status' => 'pending',
+    ]);
+
+    Schedule::create([
+        'user_id' => $user->id,
+        'activity_name' => 'Pemupukan Terlambat',
+        'scheduled_date' => now()->subDays(2)->format('Y-m-d'),
+        'status' => 'pending',
+    ]);
+
+    Livewire::actingAs($user)
+        ->test(ScheduleManager::class)
+        ->assertViewHas('counts', fn (array $counts): bool => $counts['today'] === 1 && $counts['overdue'] === 1)
+        ->set('activeTab', 'today')
+        ->assertSee('Penyiraman Pagi Hari Ini')
+        ->assertDontSee('Pemupukan Terlambat')
+        ->set('activeTab', 'overdue')
+        ->assertSee('Pemupukan Terlambat')
+        ->assertDontSee('Penyiraman Pagi Hari Ini');
 });

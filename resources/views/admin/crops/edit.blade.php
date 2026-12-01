@@ -81,6 +81,46 @@
                         @enderror
                     </div>
 
+                    <div class="pt-4 border-t border-gray-100">
+                        <h3 class="text-sm font-bold text-gray-900 mb-1">Parameter Agronomi Kalkulator (Per Hektar / 10.000 m²)</h3>
+                        <p class="text-xs text-gray-500 mb-4">Opsional. Jika dikosongkan, kalkulator tani menggunakan standar generik.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="seeds_per_hectare" class="block text-xs font-semibold text-gray-700 mb-1">Kebutuhan Bibit / Ha</label>
+                                <input type="number" step="0.01" min="0" id="seeds_per_hectare" name="seeds_per_hectare" value="{{ old('seeds_per_hectare', $crop->seeds_per_hectare) }}" placeholder="Contoh: 20000" class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                            </div>
+                            <div>
+                                <label for="seed_unit" class="block text-xs font-semibold text-gray-700 mb-1">Satuan Bibit</label>
+                                <input type="text" id="seed_unit" name="seed_unit" value="{{ old('seed_unit', $crop->seed_unit) }}" placeholder="Contoh: Batang / Kg / Kg Umbi" class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                            </div>
+                            <div>
+                                <label for="urea_kg_per_hectare" class="block text-xs font-semibold text-gray-700 mb-1">Dosis Urea (Kg/Ha)</label>
+                                <input type="number" step="0.01" min="0" id="urea_kg_per_hectare" name="urea_kg_per_hectare" value="{{ old('urea_kg_per_hectare', $crop->urea_kg_per_hectare) }}" placeholder="Contoh: 200" class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                            </div>
+                            <div>
+                                <label for="npk_kg_per_hectare" class="block text-xs font-semibold text-gray-700 mb-1">Dosis NPK (Kg/Ha)</label>
+                                <input type="number" step="0.01" min="0" id="npk_kg_per_hectare" name="npk_kg_per_hectare" value="{{ old('npk_kg_per_hectare', $crop->npk_kg_per_hectare) }}" placeholder="Contoh: 300" class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                            </div>
+                            <div>
+                                <label for="organic_kg_per_hectare" class="block text-xs font-semibold text-gray-700 mb-1">Pupuk Organik (Kg/Ha)</label>
+                                <input type="number" step="0.01" min="0" id="organic_kg_per_hectare" name="organic_kg_per_hectare" value="{{ old('organic_kg_per_hectare', $crop->organic_kg_per_hectare) }}" placeholder="Contoh: 1500" class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                            </div>
+                            <div>
+                                <label for="expected_yield_kg_per_hectare" class="block text-xs font-semibold text-gray-700 mb-1">Estimasi Panen (Kg/Ha)</label>
+                                <input type="number" step="0.01" min="0" id="expected_yield_kg_per_hectare" name="expected_yield_kg_per_hectare" value="{{ old('expected_yield_kg_per_hectare', $crop->expected_yield_kg_per_hectare) }}" placeholder="Contoh: 25000" class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                            </div>
+                            <div>
+                                <label for="yield_unit" class="block text-xs font-semibold text-gray-700 mb-1">Label Satuan Panen</label>
+                                <input type="text" id="yield_unit" name="yield_unit" value="{{ old('yield_unit', $crop->yield_unit) }}" placeholder="Contoh: Kg Buah / Kg Gabah" class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                            </div>
+                            <div>
+                                <label for="estimated_price_per_kg" class="block text-xs font-semibold text-gray-700 mb-1">Referensi Harga Pasar (Rp/Kg)</label>
+                                <input type="number" step="100" min="0" id="estimated_price_per_kg" name="estimated_price_per_kg" value="{{ old('estimated_price_per_kg', $crop->estimated_price_per_kg) }}" placeholder="Contoh: 10000" class="w-full rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="pt-6 border-t border-gray-100 flex items-center justify-end gap-3">
                         <a href="{{ route('admin.crops.index') }}" class="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold transition">
                             Batal

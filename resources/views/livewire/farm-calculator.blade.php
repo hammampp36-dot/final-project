@@ -53,22 +53,26 @@
                     <div class="relative rounded-xl shadow-sm">
                         <input type="number"
                                id="areaM2"
-                               step="50"
+                               step="any"
                                min="1"
                                wire:model.live.debounce.300ms="areaM2"
-                               class="w-full rounded-xl {{ $areaM2 === null || $areaM2 <= 0 ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500' : 'border-gray-300 focus:border-emerald-500 focus:ring-emerald-500' }} pr-12 text-sm"
+                               class="w-full rounded-xl {{ $errors->has('areaM2') || $areaM2 === null || $areaM2 <= 0 ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500' : 'border-gray-300 focus:border-emerald-500 focus:ring-emerald-500' }} pr-12 text-sm"
                                placeholder="Contoh: 1000">
                         <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
                             <span class="text-gray-400 text-xs font-bold">m²</span>
                         </div>
                     </div>
-                    @if ($areaM2 === null || $areaM2 <= 0)
-                        <p class="text-xs font-semibold text-rose-600 mt-1.5">
-                            Luas lahan harus lebih besar dari 0 m² untuk menghitung kebutuhan budidaya.
-                        </p>
+                    @error('areaM2')
+                        <p class="text-xs font-semibold text-rose-600 mt-1.5">{{ $message }}</p>
                     @else
-                        <span class="text-xs text-gray-400 mt-1 block">Ketik angka luas, kalkulasi langsung berubah secara otomatis.</span>
-                    @endif
+                        @if ($areaM2 === null || $areaM2 <= 0)
+                            <p class="text-xs font-semibold text-rose-600 mt-1.5">
+                                Luas lahan harus lebih besar dari 0 m² untuk menghitung kebutuhan budidaya.
+                            </p>
+                        @else
+                            <span class="text-xs text-gray-400 mt-1 block">Ketik angka luas, kalkulasi langsung berubah secara otomatis.</span>
+                        @endif
+                    @enderror
                 </div>
             </div>
 
@@ -133,6 +137,23 @@
                         <span class="text-[11px] text-gray-500 mt-0.5 block">Sebagai pupuk dasar</span>
                     </div>
                 </div>
+
+                @if ($calculation['estimated_revenue'])
+                    <div class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-3xl p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">Estimasi Potensi Pendapatan Panen</span>
+                            <div class="text-2xl sm:text-3xl font-black mt-1">
+                                Rp {{ number_format($calculation['estimated_revenue'], 0, ',', '.') }}
+                            </div>
+                            <p class="text-xs text-emerald-100 mt-1">
+                                Referensi harga pasar: Rp {{ number_format($calculation['price_per_kg'], 0, ',', '.') }}/Kg &times; {{ number_format($calculation['harvest_yield_kg'], 1, ',', '.') }} Kg
+                            </p>
+                        </div>
+                        <div class="px-4 py-2 rounded-2xl bg-white/15 text-xs font-semibold backdrop-blur-sm self-start sm:self-center">
+                            Simulasi Bruto (Belum termasuk biaya operasional)
+                        </div>
+                    </div>
+                @endif
 
                 <!-- Rincian Formula Pemupukan -->
                 <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">

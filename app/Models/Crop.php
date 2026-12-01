@@ -20,6 +20,14 @@ class Crop extends Model
         'category',
         'planting_guide',
         'estimated_harvest_days',
+        'seeds_per_hectare',
+        'seed_unit',
+        'urea_kg_per_hectare',
+        'npk_kg_per_hectare',
+        'organic_kg_per_hectare',
+        'expected_yield_kg_per_hectare',
+        'yield_unit',
+        'estimated_price_per_kg',
     ];
 
     /**
@@ -31,6 +39,12 @@ class Crop extends Model
     {
         return [
             'estimated_harvest_days' => 'integer',
+            'seeds_per_hectare' => 'float',
+            'urea_kg_per_hectare' => 'float',
+            'npk_kg_per_hectare' => 'float',
+            'organic_kg_per_hectare' => 'float',
+            'expected_yield_kg_per_hectare' => 'float',
+            'estimated_price_per_kg' => 'float',
         ];
     }
 

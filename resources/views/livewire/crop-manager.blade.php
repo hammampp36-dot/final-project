@@ -123,6 +123,41 @@
                         @error('planting_guide') <span class="text-rose-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-indigo-100">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Bibit / Ha</label>
+                            <input type="number" step="0.01" min="0" wire:model="seeds_per_hectare" placeholder="20000" class="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Satuan Bibit</label>
+                            <input type="text" wire:model="seed_unit" placeholder="Batang / Kg" class="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Urea (Kg/Ha)</label>
+                            <input type="number" step="0.01" min="0" wire:model="urea_kg_per_hectare" placeholder="200" class="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">NPK (Kg/Ha)</label>
+                            <input type="number" step="0.01" min="0" wire:model="npk_kg_per_hectare" placeholder="300" class="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Organik (Kg/Ha)</label>
+                            <input type="number" step="0.01" min="0" wire:model="organic_kg_per_hectare" placeholder="1500" class="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Panen (Kg/Ha)</label>
+                            <input type="number" step="0.01" min="0" wire:model="expected_yield_kg_per_hectare" placeholder="25000" class="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Satuan Panen</label>
+                            <input type="text" wire:model="yield_unit" placeholder="Kg Buah" class="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Harga Pasar (Rp/Kg)</label>
+                            <input type="number" step="100" min="0" wire:model="estimated_price_per_kg" placeholder="10000" class="w-full text-sm rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" />
+                        </div>
+                    </div>
+
                     <div class="flex justify-end gap-3 pt-2">
                         <button
                             type="button"

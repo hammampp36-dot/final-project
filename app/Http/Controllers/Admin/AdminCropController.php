@@ -43,8 +43,16 @@ class AdminCropController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:crops,name'],
             'category' => ['required', 'string', 'max:100'],
-            'estimated_harvest_days' => ['required', 'integer', 'min:1'],
+            'estimated_harvest_days' => ['required', 'integer', 'min:1', 'max:1000'],
             'planting_guide' => ['nullable', 'string', 'max:2000'],
+            'seeds_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'seed_unit' => ['nullable', 'string', 'max:50'],
+            'urea_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'npk_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'organic_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'expected_yield_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'yield_unit' => ['nullable', 'string', 'max:50'],
+            'estimated_price_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         Crop::create($validated);
@@ -69,8 +77,16 @@ class AdminCropController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:crops,name,'.$crop->id],
             'category' => ['required', 'string', 'max:100'],
-            'estimated_harvest_days' => ['required', 'integer', 'min:1'],
+            'estimated_harvest_days' => ['required', 'integer', 'min:1', 'max:1000'],
             'planting_guide' => ['nullable', 'string', 'max:2000'],
+            'seeds_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'seed_unit' => ['nullable', 'string', 'max:50'],
+            'urea_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'npk_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'organic_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'expected_yield_kg_per_hectare' => ['nullable', 'numeric', 'min:0'],
+            'yield_unit' => ['nullable', 'string', 'max:50'],
+            'estimated_price_per_kg' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $crop->update($validated);
