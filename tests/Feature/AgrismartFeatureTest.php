@@ -21,7 +21,7 @@ test('authenticated user can view lands and create a new land with qr code', fun
     $land = Land::where('name', 'Lahan Blok C - Jagung')->first();
     expect($land)->not->toBeNull();
     expect($land->user_id)->toBe($user->id);
-    expect($land->qr_code_text)->toContain('AGRI-LAND');
+    expect($land->qr_code_text)->toBe(route('lands.show', $land));
 
     $response->assertRedirect(route('lands.show', $land));
 
@@ -150,6 +150,19 @@ test('user can download land qr code svg and scan/search land', function () {
     $scanResponse = $this->actingAs($user)->get(route('lands.scan', ['code' => 'SEARCH-CODE']));
     $scanResponse->assertStatus(200);
     $scanResponse->assertSee('Lahan Uji Scan');
+
+    $scanByNameResponse = $this->actingAs($user)->get(route('lands.scan', ['code' => 'Lahan Uji Scan']));
+    $scanByNameResponse->assertStatus(200);
+    $scanByNameResponse->assertSee('Lahan Uji Scan');
+
+    $scanByIdResponse = $this->actingAs($user)->get(route('lands.scan', ['code' => (string) $land->id]));
+    $scanByIdResponse->assertStatus(200);
+    $scanByIdResponse->assertSee('Lahan Uji Scan');
+
+    // Legacy string area_size renders safely in Livewire LandManager without TypeError
+    $landsPage = $this->actingAs($user)->get(route('lands.index'));
+    $landsPage->assertStatus(200);
+    $landsPage->assertSee('1.000 m²');
 });
 
 test('admin can download farmer land qr code svg', function () {
@@ -173,9 +186,10 @@ test('admin lands and crops resources do not expose nonexistent routes', functio
     // admin.crops does not have show route
     expect(Route::has('admin.crops.show'))->toBeFalse();
 
-    // admin.lands does not have create or edit route
+    // admin.lands does not have create, edit, or show route
     expect(Route::has('admin.lands.create'))->toBeFalse();
     expect(Route::has('admin.lands.edit'))->toBeFalse();
+    expect(Route::has('admin.lands.show'))->toBeFalse();
 });
 
 test('user can export transactions to csv with formula escaping and bom', function () {

@@ -25,6 +25,14 @@ class Land extends Model
     ];
 
     /**
+     * Build the canonical deep-link URL embedded in a land's QR code.
+     */
+    public static function qrDeepLink(self $land): string
+    {
+        return route('lands.show', $land);
+    }
+
+    /**
      * Parse legacy text area_size values (e.g. "1.500 m²", "0.5 Hektar") into numeric m².
      * Returns null when the value cannot be parsed safely.
      */

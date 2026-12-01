@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Crop;
 use App\Models\Land;
 use App\Models\Schedule;
+use App\Services\ScheduleGenerator;
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Contracts\View\View;
@@ -76,18 +77,7 @@ class ScheduleManager extends Component
 
         $crop = Crop::findOrFail($this->crop_id);
         $startDate = Carbon::parse($this->planting_date);
-        $activities = Schedule::buildSmartActivities($crop, $startDate);
-
-        foreach ($activities as $act) {
-            Schedule::create([
-                'user_id' => Auth::id(),
-                'crop_id' => $crop->id,
-                'land_id' => $this->land_id,
-                'activity_name' => $act['name'],
-                'scheduled_date' => $act['date'],
-                'status' => 'pending',
-            ]);
-        }
+        app(ScheduleGenerator::class)->generate(Auth::user(), $crop, $startDate, $this->land_id);
 
         session()->flash('success', 'Rangkaian jadwal cerdas budidaya '.$crop->name.' berhasil digenerate otomatis!');
     }
@@ -171,7 +161,7 @@ class ScheduleManager extends Component
 
         $query = $isAdmin ? Schedule::with(['crop', 'land', 'user']) : Schedule::with(['crop', 'land'])->where('user_id', Auth::id());
 
-        $today = now()->format('Y-m-d');
+        $today = today();
 
         // Apply Tab Filter
         if ($this->activeTab === 'pending') {

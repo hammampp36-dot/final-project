@@ -6,7 +6,7 @@ use App\Http\Requests\StoreLandRequest;
 use App\Models\Land;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -63,15 +63,19 @@ class LandManager extends Component
     {
         $validated = $this->validate();
 
-        $qrCodeText = 'AGRI-LAND-'.strtoupper(Str::random(8));
+        DB::transaction(function () use ($validated): void {
+            $land = Land::create([
+                'user_id' => Auth::id(),
+                'name' => $validated['name'],
+                'area_size' => $validated['area_size'],
+                'location' => $validated['location'],
+                'qr_code_text' => 'pending',
+            ]);
 
-        Land::create([
-            'user_id' => Auth::id(),
-            'name' => $validated['name'],
-            'area_size' => $validated['area_size'],
-            'location' => $validated['location'],
-            'qr_code_text' => $qrCodeText,
-        ]);
+            $land->update([
+                'qr_code_text' => Land::qrDeepLink($land),
+            ]);
+        });
 
         $this->reset(['name', 'area_size', 'location']);
         $this->showCreateForm = false;

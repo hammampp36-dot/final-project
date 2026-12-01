@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Crop;
 use App\Models\Schedule;
+use App\Services\ScheduleGenerator;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class ScheduleController extends Controller
      */
     public function index(Request $request): View
     {
-        $today = Carbon::today()->format('Y-m-d');
+        $today = today();
         $query = Auth::user()->schedules()
             ->with(['crop', 'land'])
             ->orderBy('scheduled_date', 'asc');
@@ -59,7 +60,7 @@ class ScheduleController extends Controller
     /**
      * Generate smart schedule recommendations and store in database.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ScheduleGenerator $scheduleGenerator): RedirectResponse
     {
         $validated = $request->validate([
             'crop_id' => ['required', 'exists:crops,id'],
@@ -77,79 +78,12 @@ class ScheduleController extends Controller
         $crop = Crop::findOrFail($validated['crop_id']);
         $startDate = Carbon::parse($validated['planting_date']);
         $harvestDays = (int) $crop->estimated_harvest_days;
-
-        // Daftar rekomendasi aktivitas cerdas berdasarkan siklus tanaman
-        $activities = [];
-
-        // Hari 0: Penanaman
-        $activities[] = [
-            'day' => 0,
-            'name' => "Penanaman Bibit Awal {$crop->name}",
-        ];
-
-        // Hari 1: Penyiraman pertama
-        $activities[] = [
-            'day' => 1,
-            'name' => 'Penyiraman Rutin Awal & Pemadatan Tanah',
-        ];
-
-        // Hari 7: Pengecekan tunas
-        if ($harvestDays >= 14) {
-            $activities[] = [
-                'day' => 7,
-                'name' => 'Penyiraman Berkala & Pemeriksaan Tunas Awal',
-            ];
-        }
-
-        // Hari 14: Pemupukan Susulan 1
-        if ($harvestDays >= 25) {
-            $activities[] = [
-                'day' => 14,
-                'name' => 'Pemupukan Susulan Tahap 1 & Penyiangan Gulma',
-            ];
-        }
-
-        // Hari 28: Pemupukan Susulan 2 / Pemasangan Ajir
-        if ($harvestDays >= 40) {
-            $activities[] = [
-                'day' => 28,
-                'name' => 'Pemupukan Susulan Tahap 2 & Penggemburan Bedengan',
-            ];
-        }
-
-        // Hari 45: Pengendalian hama & nutrisi bunga
-        if ($harvestDays >= 60) {
-            $activities[] = [
-                'day' => 45,
-                'name' => 'Pengendalian Hama & Pemupukan Nutrisi Pembungaan',
-            ];
-        }
-
-        // Hari 70: Pemantauan buah menjelang panen
-        if ($harvestDays >= 85) {
-            $activities[] = [
-                'day' => (int) round($harvestDays * 0.75),
-                'name' => 'Pemeriksaan Kematangan Buah & Pengurangan Debit Air',
-            ];
-        }
-
-        // Hari Panen
-        $activities[] = [
-            'day' => $harvestDays,
-            'name' => "Estimasi Panen Raya {$crop->name} (Hari ke-{$harvestDays})",
-        ];
-
-        foreach ($activities as $act) {
-            $scheduledDate = $startDate->copy()->addDays($act['day']);
-
-            Auth::user()->schedules()->create([
-                'crop_id' => $crop->id,
-                'land_id' => $validated['land_id'] ?? null,
-                'activity_name' => $act['name'],
-                'scheduled_date' => $scheduledDate->format('Y-m-d'),
-                'status' => 'pending',
-            ]);
-        }
+        $scheduleGenerator->generate(
+            Auth::user(),
+            $crop,
+            $startDate,
+            isset($validated['land_id']) ? (int) $validated['land_id'] : null
+        );
 
         return redirect()->route('schedules.index')
             ->with('success', "Smart Jadwal untuk {$crop->name} ({$harvestDays} hari) berhasil dibuat otomatis!");

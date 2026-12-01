@@ -7,6 +7,7 @@ use App\Models\Land;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -41,14 +42,20 @@ class LandController extends Controller
     {
         $validated = $request->validated();
 
-        $qrCodeText = 'AGRI-LAND-'.strtoupper(Str::random(8));
+        $land = DB::transaction(function () use ($validated): Land {
+            $land = Auth::user()->lands()->create([
+                'name' => $validated['name'],
+                'area_size' => $validated['area_size'],
+                'location' => $validated['location'],
+                'qr_code_text' => 'pending',
+            ]);
 
-        $land = Auth::user()->lands()->create([
-            'name' => $validated['name'],
-            'area_size' => $validated['area_size'],
-            'location' => $validated['location'],
-            'qr_code_text' => $qrCodeText,
-        ]);
+            $land->update([
+                'qr_code_text' => Land::qrDeepLink($land),
+            ]);
+
+            return $land;
+        });
 
         return redirect()->route('lands.show', $land)->with('success', 'Data lahan berhasil didaftarkan beserta QR Code!');
     }
@@ -85,29 +92,37 @@ class LandController extends Controller
     }
 
     /**
-     * Show scanner page to scan or search land by QR text.
+     * Show scanner page to scan QR via camera or search lands by QR URL/code, name, or ID.
      */
     public function scan(Request $request): View
     {
-        $landFound = null;
+        $landsFound = collect();
         $searchCode = $request->query('code');
 
-        if ($searchCode) {
+        if (is_string($searchCode) && trim($searchCode) !== '') {
             $trimmed = trim($searchCode);
-            $query = Auth::user()->isAdmin() ? Land::query() : Auth::user()->lands();
-            $landFound = $query
-                ->where(function ($q) use ($trimmed) {
-                    $q->where('qr_code_text', 'like', '%'.$trimmed.'%')
-                        ->orWhere('name', 'like', '%'.$trimmed.'%');
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $trimmed);
+            $like = '%'.$escaped.'%';
+
+            $query = Auth::user()->isAdmin() ? Land::with('user') : Auth::user()->lands();
+            $landsFound = $query
+                ->where(function ($q) use ($trimmed, $like) {
+                    $q->whereRaw("qr_code_text LIKE ? ESCAPE '!'", [$like])
+                        ->orWhereRaw("name LIKE ? ESCAPE '!'", [$like]);
 
                     if (ctype_digit($trimmed)) {
                         $q->orWhere('id', (int) $trimmed);
+                    } elseif (preg_match('#/lands/(\d+)/?$#', $trimmed, $matches)) {
+                        $q->orWhere('id', (int) $matches[1]);
                     }
                 })
-                ->first();
+                ->orderBy('name')
+                ->get();
         }
 
-        return view('lands.scan', compact('landFound', 'searchCode'));
+        $landFound = $landsFound->first();
+
+        return view('lands.scan', compact('landsFound', 'landFound', 'searchCode'));
     }
 
     /**
