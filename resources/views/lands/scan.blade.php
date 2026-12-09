@@ -28,7 +28,7 @@
                     <div class="flex items-center gap-2">
                         <button type="button"
                                 id="qr-start-btn"
-                                class="w-full sm:w-auto justify-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition inline-flex items-center gap-2">
+                                class="w-full sm:w-auto justify-center px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl transition inline-flex items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -62,7 +62,7 @@
                                    placeholder="Contoh: Blok A, URL QR lahan, atau ID lahan"
                                    class="w-full rounded-xl border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 shadow-sm text-sm"
                                    required autofocus>
-                            <button type="submit" class="w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl transition shrink-0 flex items-center gap-2">
+                            <button type="submit" class="w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-xl transition shrink-0 flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
@@ -94,16 +94,20 @@
                                             </div>
                                             @if (Auth::user()?->isAdmin() && $item->user)
                                                 <div class="text-xs text-gray-500 mt-1">
-                                                    Pemilik: <strong>{{ $item->user->name }}</strong>
+                                                    Pemilik: <strong>{{ $item->user?->name ?? '-' }}</strong>
                                                 </div>
                                             @endif
                                         </div>
                                         <div class="p-1 bg-white rounded-lg border border-gray-200 shrink-0">
-                                            {!! SimpleSoftwareIO\QrCode\Facades\QrCode::size(80)->generate($item->qr_code_text) !!}
+                                            <img src="data:image/svg+xml;base64,{{ base64_encode((string) SimpleSoftwareIO\QrCode\Facades\QrCode::size(80)->generate($item->qr_code_text)) }}"
+                                                 alt="QR Code Lahan {{ $item->name }}"
+                                                 width="80"
+                                                 height="80"
+                                                 class="w-20 h-20 block">
                                         </div>
                                     </div>
                                     <div class="mt-4 pt-4 border-t border-emerald-200 flex items-center gap-3">
-                                        <a href="{{ route('lands.show', $item) }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition">
+                                        <a href="{{ route('lands.show', $item) }}" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl transition">
                                             Buka Detail Lengkap &rarr;
                                         </a>
                                     </div>
@@ -121,7 +125,7 @@
 
             <!-- Panduan Penggunaan QR di Lahan -->
             <div class="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100 p-6 flex items-start gap-4">
-                <div class="p-3 bg-emerald-600 text-white rounded-xl shrink-0">
+                <div class="p-3 bg-emerald-700 text-white rounded-xl shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                     </svg>

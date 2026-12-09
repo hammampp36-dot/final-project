@@ -3,6 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Agrismart adalah sistem manajemen pertanian pintar untuk mendigitalkan lahan dengan QR Code unik, menyusun jadwal budidaya otomatis, dan memantau arus kas petani.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Agrismart - Sistem Manajemen Pertanian Pintar & QR Lahan">
+    <meta property="og:description" content="Agrismart adalah sistem manajemen pertanian pintar untuk mendigitalkan lahan dengan QR Code unik, menyusun jadwal budidaya otomatis, dan memantau arus kas petani.">
+    <meta property="og:image" content="{{ asset('favicon.ico') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
     <title>Agrismart - Sistem Manajemen Pertanian Pintar & QR Lahan</title>
 
     <!-- Fonts -->
@@ -18,7 +24,7 @@
     <header class="w-full border-b border-emerald-100 bg-white/80 backdrop-blur-md sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <a href="{{ url('/') }}" class="flex items-center gap-2.5">
-                <div class="h-9 w-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm">
+                <div class="h-9 w-9 rounded-xl bg-emerald-700 flex items-center justify-center text-white shadow-sm">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
@@ -29,7 +35,7 @@
             <nav class="flex items-center gap-2 sm:gap-3 shrink-0">
                 @if (Route::has('login'))
                     @auth
-                        <a href="{{ route('dashboard') }}" class="px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition whitespace-nowrap">
+                        <a href="{{ route('dashboard') }}" class="px-3 sm:px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition whitespace-nowrap">
                             Dashboard &rarr;
                         </a>
                     @else
@@ -37,7 +43,7 @@
                             Masuk
                         </a>
                         @if (Route::has('register'))
-                            <a href="{{ route('register') }}" class="px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition whitespace-nowrap">
+                            <a href="{{ route('register') }}" class="px-3 sm:px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition whitespace-nowrap">
                                 Daftar Gratis
                             </a>
                         @endif
@@ -65,11 +71,11 @@
 
             <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-2xl shadow-md transition">
+                    <a href="{{ route('dashboard') }}" class="px-8 py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base rounded-2xl shadow-md transition">
                         Buka Dashboard Pertanian
                     </a>
                 @else
-                    <a href="{{ route('register') }}" class="px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-2xl shadow-md transition">
+                    <a href="{{ route('register') }}" class="px-8 py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base rounded-2xl shadow-md transition">
                         Mulai Registrasi Petani
                     </a>
                     <a href="{{ route('login') }}" class="px-6 py-3.5 bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 font-semibold text-base rounded-2xl transition">
@@ -88,7 +94,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-2">QR Code Lahan Unik</h3>
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">QR Code Lahan Unik</h2>
                     <p class="text-sm text-gray-600 leading-relaxed">
                         Setiap petak lahan terdaftar langsung memiliki QR Code SVG siap cetak untuk identifikasi lapangan, pelacakan kepemilikan, dan riwayat aktivitas.
                     </p>
@@ -101,7 +107,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-2">Smart Jadwal Budidaya</h3>
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">Smart Jadwal Budidaya</h2>
                     <p class="text-sm text-gray-600 leading-relaxed">
                         Pilih tanaman (Cabai Merah, Tomat, Jagung, Padi, dll) dan sistem akan otomatis menyusun timeline penyiraman, pemupukan berkala, hingga panen raya.
                     </p>
@@ -114,7 +120,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-2">Pencatatan Keuangan & Kas</h3>
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">Pencatatan Keuangan & Kas</h2>
                     <p class="text-sm text-gray-600 leading-relaxed">
                         Catat biaya modal benih, pupuk, upah buruh tani, dan hasil penjualan hasil panen dengan kalkulasi otomatis saldo bersih (net profit) serta ekspor CSV.
                     </p>

@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h2 class="text-xl font-bold text-gray-900">Pendaftaran Akun Petani</h2>
+        <h1 class="text-xl font-bold text-gray-900">Pendaftaran Akun Petani</h1>
         <p class="text-xs text-gray-500 mt-1">Daftar untuk mengakses sistem pencatatan lahan dan jadwal tanam.</p>
     </div>
 
@@ -73,7 +73,7 @@
         <div class="pt-2">
             <button
                 type="submit"
-                class="w-full py-2.5 px-4 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition duration-150"
+                class="w-full py-2.5 px-4 text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition duration-150"
             >
                 Daftar Sebagai Petani Mitra
             </button>

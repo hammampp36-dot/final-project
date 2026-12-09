@@ -17,7 +17,7 @@ class AdminUserController extends Controller
      */
     public function show(User $user, TransactionService $transactionService): View
     {
-        abort_if($user->role === 'admin', 404);
+        abort_if($user->role === 'admin', 403, 'Tidak dapat melihat profil administrator melalui menu ini.');
 
         $user->load([
             'lands',

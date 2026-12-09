@@ -22,7 +22,7 @@ class AdminDashboardController extends Controller
         $today = Carbon::today()->format('Y-m-d');
 
         // Metrik Agregat Global
-        $totalFarmers = User::where('role', 'user')->count();
+        $totalFarmers = User::where('role', User::ROLE_USER)->count();
         $totalLands = Land::count();
         $totalCrops = Crop::count();
 
@@ -42,7 +42,7 @@ class AdminDashboardController extends Controller
         $totalOverdueSchedules = (int) ($scheduleStats->overdue_count ?? 0);
 
         // 5 Petani Terbaru
-        $recentFarmers = User::where('role', 'user')
+        $recentFarmers = User::where('role', User::ROLE_USER)
             ->withCount(['lands', 'schedules'])
             ->latest()
             ->take(5)

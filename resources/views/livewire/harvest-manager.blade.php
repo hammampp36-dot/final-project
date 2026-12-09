@@ -14,7 +14,7 @@
                 <button
                     type="button"
                     wire:click="toggleForm"
-                    class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition shrink-0"
+                    class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition shrink-0"
                 >
                     {{ $showForm ? 'Tutup Formulir' : '+ Catat Panen Baru' }}
                 </button>
@@ -116,7 +116,7 @@
                         <button type="button" wire:click="cancelForm" class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-xl">
                             Batal
                         </button>
-                        <button type="submit" class="px-6 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
+                        <button type="submit" class="px-6 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition">
                             {{ $editingHarvestId ? 'Simpan Perubahan' : 'Simpan Catatan Panen' }}
                         </button>
                     </div>
@@ -187,7 +187,7 @@
                                                         'type' => 'income',
                                                         'category' => 'Penjualan Hasil Panen',
                                                         'amount' => $harvest->total_revenue ? (int) round((float) $harvest->total_revenue) : null,
-                                                        'description' => 'Panen '.($harvest->crop?->name ?? 'Umum').' ('.number_format((float) $harvest->actual_yield_kg, 1, ',', '.').' '.$harvest->yield_unit.')'.($harvest->land ? ' - '.$harvest->land->name : ''),
+                                                        'description' => 'Panen '.($harvest->crop?->name ?? 'Umum').' ('.number_format((float) $harvest->actual_yield_kg, 1, ',', '.').' '.$harvest->yield_unit.')'.($harvest->land?->name ? ' - '.$harvest->land?->name : ''),
                                                     ])) }}"
                                                     class="text-emerald-700 hover:underline font-bold"
                                                 >

@@ -114,7 +114,7 @@
                     <button
                         type="button"
                         wire:click="$set('filterType', 'income')"
-                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'income' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $filterType === 'income' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}"
                     >
                         Pemasukan
                     </button>
@@ -132,7 +132,7 @@
                         <button
                             type="button"
                             wire:click="toggleForm"
-                            class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                            class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition"
                         >
                             <svg class="w-3.5 h-3.5 me-1.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -313,7 +313,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="inline-flex items-center px-6 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                            class="inline-flex items-center px-6 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition"
                         >
                             <span wire:loading.remove wire:target="saveTransaction">Simpan Pembukuan Kas</span>
                             <span wire:loading wire:target="saveTransaction" class="flex items-center gap-2">
@@ -360,7 +360,7 @@
                                     </td>
                                     @if ($isAdmin)
                                         <td class="py-3 px-4 text-gray-900 font-semibold whitespace-nowrap">
-                                            {{ $tx->user->name ?? '-' }}
+                                            {{ $tx->user?->name ?? '-' }}
                                         </td>
                                     @endif
                                     <td class="py-3 px-4 whitespace-nowrap">

@@ -30,7 +30,7 @@
                 <form action="{{ route('admin.users.toggle-active', $user) }}" method="POST">
                     @csrf
                     @method('PATCH')
-                    <button type="submit" class="px-4 py-2 {{ $user->isActive() ? 'bg-amber-50 hover:bg-amber-100 text-amber-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white' }} font-bold text-xs rounded-xl transition">
+                    <button type="submit" class="px-4 py-2 {{ $user->isActive() ? 'bg-amber-50 hover:bg-amber-100 text-amber-800' : 'bg-emerald-700 hover:bg-emerald-800 text-white' }} font-bold text-xs rounded-xl transition">
                         {{ $user->isActive() ? 'Tangguhkan Akun' : 'Aktifkan Akun' }}
                     </button>
                 </form>

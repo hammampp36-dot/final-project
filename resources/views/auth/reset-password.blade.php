@@ -1,4 +1,8 @@
 <x-guest-layout>
+    <div class="mb-4">
+        <h1 class="text-xl font-bold text-gray-900">Atur Ulang Kata Sandi</h1>
+    </div>
+
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 

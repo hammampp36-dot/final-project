@@ -57,7 +57,7 @@
                 @if (!$isAdmin)
                     <button
                         wire:click="toggleCreateForm"
-                        class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                        class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition"
                     >
                         <svg class="w-4 h-4 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -130,7 +130,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                            class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition"
                         >
                             <span wire:loading.remove wire:target="saveLand">{{ $editingLandId ? 'Simpan Perubahan Lahan' : 'Simpan & Terbitkan QR Code' }}</span>
                             <span wire:loading wire:target="saveLand" class="flex items-center gap-2">
@@ -187,7 +187,7 @@
 
                             @if ($isAdmin && $land->user)
                                 <div class="mb-4 p-2.5 rounded-xl bg-gray-50 border border-gray-100 text-xs text-gray-600">
-                                    Pemilik: <strong class="text-gray-900">{{ $land->user->name }}</strong> ({{ $land->user->email }})
+                                    Pemilik: <strong class="text-gray-900">{{ $land->user?->name ?? '-' }}</strong> ({{ $land->user?->email ?? '-' }})
                                 </div>
                             @endif
 
@@ -310,7 +310,11 @@
                     </div>
 
                     <div class="p-4 bg-white rounded-xl inline-block shadow-inner border border-gray-200 mb-4 max-w-full overflow-x-auto">
-                        {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(180)->generate($selectedLand->qr_code_text) !!}
+                        <img src="data:image/svg+xml;base64,{{ base64_encode((string) \SimpleSoftwareIO\QrCode\Facades\QrCode::size(180)->generate($selectedLand->qr_code_text)) }}"
+                             alt="QR Code Lahan {{ $selectedLand->name }}"
+                             width="180"
+                             height="180"
+                             class="w-[180px] max-w-full h-auto mx-auto block">
                     </div>
 
                     <h4 class="text-base font-bold text-gray-900">{{ $selectedLand->name }}</h4>
@@ -322,7 +326,7 @@
                     <div class="flex gap-2">
                         <a
                             href="{{ route('lands.qr-download', $selectedLand) }}"
-                            class="flex-1 py-2 px-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition shadow-sm text-center"
+                            class="flex-1 py-2 px-3 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition shadow-sm text-center"
                         >
                             Unduh File QR SVG
                         </a>

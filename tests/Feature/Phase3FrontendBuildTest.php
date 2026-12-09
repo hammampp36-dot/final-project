@@ -59,7 +59,7 @@ test('dashboard renders navigation dropdown and hamburger with livewire bundled 
         ->get(route('dashboard'))
         ->assertOk()
         ->assertSee('x-data="{ open: false }"', false)
-        ->assertSee('livewire.js', false);
+        ->assertSee(config('app.debug') ? 'livewire.js' : 'livewire.min.js', false);
 });
 
 test('profile page renders delete-account modal with livewire bundled alpine', function () {
@@ -70,7 +70,7 @@ test('profile page renders delete-account modal with livewire bundled alpine', f
         ->assertOk()
         ->assertSee('confirm-user-deletion', false)
         ->assertSee('open-modal', false)
-        ->assertSee('livewire.js', false);
+        ->assertSee(config('app.debug') ? 'livewire.js' : 'livewire.min.js', false);
 });
 
 test('transaction livewire page renders reactive category selector with livewire bundled alpine', function () {
@@ -81,7 +81,7 @@ test('transaction livewire page renders reactive category selector with livewire
         ->assertOk()
         ->assertSee('wire:model.live="type"', false)
         ->assertSee('Pembelian Pupuk &amp; Obat', false)
-        ->assertSee('livewire.js', false);
+        ->assertSee(config('app.debug') ? 'livewire.js' : 'livewire.min.js', false);
 });
 
 test('schedule livewire page renders tailwind v3 has-[:checked] radio crop cards', function () {
@@ -95,5 +95,5 @@ test('schedule livewire page renders tailwind v3 has-[:checked] radio crop cards
         ->get(route('schedules.index', ['create' => 1]))
         ->assertOk()
         ->assertSee('has-[:checked]:border-emerald-600', false)
-        ->assertSee('livewire.js', false);
+        ->assertSee(config('app.debug') ? 'livewire.js' : 'livewire.min.js', false);
 });

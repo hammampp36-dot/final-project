@@ -323,7 +323,7 @@
                                         Petani: <strong class="text-gray-700">{{ $sched->user?->name ?? 'Petani' }}</strong>
                                         &bull; Komoditas: <strong class="text-emerald-700">{{ $sched->crop?->name ?? 'Umum' }}</strong>
                                         @if ($sched->land)
-                                            &bull; Lahan: {{ $sched->land->name }}
+                                            &bull; Lahan: {{ $sched->land?->name ?? '-' }}
                                         @endif
                                     </div>
                                 </div>

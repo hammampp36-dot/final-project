@@ -149,7 +149,7 @@
                         <div class="flex justify-end pt-2">
                             <button
                                 type="submit"
-                                class="inline-flex items-center px-6 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                                class="inline-flex items-center px-6 py-2.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition"
                             >
                                 <span wire:loading.remove wire:target="generateSchedules"><span aria-hidden="true">⚡</span> Buat Rangkaian Jadwal Otomatis</span>
                                 <span wire:loading wire:target="generateSchedules" class="flex items-center gap-2">
@@ -201,7 +201,7 @@
                         <div class="flex justify-end pt-2">
                             <button
                                 type="submit"
-                                class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                                class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition"
                             >
                                 + Tambah Aktivitas Manual
                             </button>
@@ -294,7 +294,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+                            class="inline-flex items-center px-5 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition"
                         >
                             Simpan Perubahan Jadwal
                         </button>
@@ -339,10 +339,10 @@
 
             <button
                 wire:click="$set('activeTab', 'completed')"
-                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'completed' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
+                class="px-4 py-2 rounded-xl transition flex items-center gap-1.5 {{ $activeTab === 'completed' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200' }}"
             >
                 <span>Selesai</span>
-                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $activeTab === 'completed' ? 'bg-emerald-700 text-emerald-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['completed'] }}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $activeTab === 'completed' ? 'bg-emerald-800 text-emerald-100' : 'bg-gray-100 text-gray-700' }}">{{ $counts['completed'] }}</span>
             </button>
         </div>
 
@@ -370,7 +370,7 @@
                                 wire:click="toggleStatus({{ $item->id }})"
                                 aria-label="{{ $item->status === 'completed' ? 'Tandai belum selesai: ' : 'Tandai selesai: ' }}{{ $item->activity_name }}"
                                 aria-pressed="{{ $item->status === 'completed' ? 'true' : 'false' }}"
-                                class="mt-0.5 shrink-0 w-6 h-6 rounded-lg border flex items-center justify-center transition {{ $item->status === 'completed' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-gray-300 hover:border-emerald-500 bg-white' }}"
+                                class="mt-0.5 shrink-0 w-6 h-6 rounded-lg border flex items-center justify-center transition {{ $item->status === 'completed' ? 'bg-emerald-700 border-emerald-700 text-white' : 'border-gray-300 hover:border-emerald-500 bg-white' }}"
                                 title="Klik untuk ubah status tugas"
                             >
                                 @if ($item->status === 'completed')
@@ -402,7 +402,7 @@
 
                                     @if ($item->land)
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-100">
-                                            <span aria-hidden="true" class="me-1">📍</span> {{ $item->land->name }}
+                                            <span aria-hidden="true" class="me-1">📍</span> {{ $item->land?->name ?? '-' }}
                                         </span>
                                     @endif
                                 </div>
@@ -410,7 +410,7 @@
                                 <div class="text-xs text-gray-500 mt-1 flex flex-wrap items-center gap-2 sm:gap-3">
                                     <span><span aria-hidden="true">🗓️</span> {{ $item->scheduled_date->isoFormat('dddd, D MMMM Y') }}</span>
                                     @if ($isAdmin && $item->user)
-                                        <span>&bull; Petani: <strong>{{ $item->user->name }}</strong></span>
+                                        <span>&bull; Petani: <strong>{{ $item->user?->name ?? '-' }}</strong></span>
                                     @endif
                                 </div>
                             </div>
@@ -423,7 +423,7 @@
                                         'create' => 1,
                                         'type' => 'income',
                                         'category' => 'Penjualan Hasil Panen',
-                                        'description' => 'Hasil panen: '.$item->activity_name.($item->land ? ' ('.$item->land->name.')' : ''),
+                                        'description' => 'Hasil panen: '.$item->activity_name.($item->land?->name ? ' ('.$item->land?->name.')' : ''),
                                     ]) }}"
                                     class="px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition whitespace-nowrap"
                                 >

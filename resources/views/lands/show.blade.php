@@ -56,7 +56,22 @@
                     </div>
 
                     <div class="p-4 bg-white border-2 border-emerald-500 rounded-2xl shadow-md my-2 max-w-full overflow-x-auto">
-                        {!! $qrCodeSvg !!}
+                        @php
+                            $rawQrSvg = trim((string) ($qrCodeSvg ?? ''));
+                            $rawQrSvg = preg_replace('/^<\?xml[^>]*\?>\s*/i', '', $rawQrSvg) ?? '';
+                            $sanitizedQrSvg = strip_tags($rawQrSvg, ['svg', 'g', 'path', 'rect', 'circle', 'polygon', 'defs']);
+                            $isValidQrSvg = str_starts_with(ltrim($sanitizedQrSvg), '<svg')
+                                && ! preg_match('/\son[a-z]+\s*=|javascript:/i', $sanitizedQrSvg);
+                        @endphp
+                        @if ($isValidQrSvg)
+                            <img src="data:image/svg+xml;base64,{{ base64_encode($sanitizedQrSvg) }}"
+                                 alt="QR Code Lahan {{ $land->name }}"
+                                 width="250"
+                                 height="250"
+                                 class="w-[250px] max-w-full h-auto mx-auto block">
+                        @else
+                            <p class="text-xs text-red-600">QR Code tidak valid.</p>
+                        @endif
                     </div>
 
                     <p class="text-xs text-gray-500 mt-3">Scan QR Code ini menggunakan kamera ponsel atau scanner untuk membaca metadata lahan pertanian.</p>
@@ -90,7 +105,7 @@
                             </div>
                             <div>
                                 <dt class="text-xs font-semibold uppercase text-gray-400">Pemilik Lahan</dt>
-                                <dd class="text-base font-medium text-gray-800 mt-1 break-words">{{ $land->user->name }} ({{ $land->user->email }})</dd>
+                                <dd class="text-base font-medium text-gray-800 mt-1 break-words">{{ $land->user?->name ?? '-' }} ({{ $land->user?->email ?? '-' }})</dd>
                             </div>
                             <div>
                                 <dt class="text-xs font-semibold uppercase text-gray-400">Terdaftar Sejak</dt>
@@ -99,7 +114,7 @@
                         </dl>
 
                         <div class="mt-8 pt-6 border-t border-gray-100 flex flex-wrap gap-3">
-                            <a href="{{ route('schedules.index', ['create' => 1, 'land_id' => $land->id]) }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-xl transition inline-flex items-center">
+                            <a href="{{ route('schedules.index', ['create' => 1, 'land_id' => $land->id]) }}" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm rounded-xl transition inline-flex items-center">
                                 + Buat Jadwal Tanam di Lahan Ini
                             </a>
                             <a href="{{ route('harvests.index', ['create' => 1, 'land_id' => $land->id]) }}" class="px-4 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-medium text-sm rounded-xl transition inline-flex items-center">

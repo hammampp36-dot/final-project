@@ -44,7 +44,7 @@ class Schedule extends Model
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     /**
@@ -54,7 +54,7 @@ class Schedule extends Model
      */
     public function crop(): BelongsTo
     {
-        return $this->belongsTo(Crop::class);
+        return $this->belongsTo(Crop::class)->withTrashed();
     }
 
     /**
@@ -64,6 +64,6 @@ class Schedule extends Model
      */
     public function land(): BelongsTo
     {
-        return $this->belongsTo(Land::class);
+        return $this->belongsTo(Land::class)->withTrashed();
     }
 }

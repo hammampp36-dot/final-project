@@ -1,6 +1,9 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Lupa kata sandi Anda? Tidak masalah. Masukkan alamat email Anda dan kami akan mengirimkan tautan pengaturan ulang kata sandi melalui email.') }}
+    <div class="mb-4">
+        <h1 class="text-xl font-bold text-gray-900 mb-1">Lupa Kata Sandi</h1>
+        <p class="text-sm text-gray-600">
+            {{ __('Lupa kata sandi Anda? Tidak masalah. Masukkan alamat email Anda dan kami akan mengirimkan tautan pengaturan ulang kata sandi melalui email.') }}
+        </p>
     </div>
 
     <!-- Session Status -->

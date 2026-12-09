@@ -13,7 +13,7 @@
                 <a href="{{ route('harvests.index', ['create' => 1]) }}" class="px-4 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center">
                     <span aria-hidden="true" class="me-1.5">🧺</span> Catat Hasil Panen
                 </a>
-                <a href="{{ route('schedules.index', ['create' => 1]) }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center">
+                <a href="{{ route('schedules.index', ['create' => 1]) }}" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
@@ -150,7 +150,7 @@
                 <!-- 1. Form Input Lahan & QR -->
                 <div class="bg-gradient-to-br from-white to-emerald-50/50 p-6 rounded-2xl border border-emerald-100 shadow-sm flex flex-col justify-between">
                     <div>
-                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold mb-4 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold mb-4 shadow-sm">
                             1
                         </div>
                         <h3 class="font-bold text-gray-900 text-lg">Pendaftaran Lahan & QR</h3>
@@ -159,7 +159,7 @@
                         </p>
                     </div>
                     <div class="mt-6 flex flex-wrap items-center gap-2">
-                        <a href="{{ route('lands.index', ['create' => 1]) }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                        <a href="{{ route('lands.index', ['create' => 1]) }}" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                             + Tambah Lahan
                         </a>
                         <a href="{{ route('lands.index') }}" class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl transition">
@@ -252,7 +252,7 @@
                                             <div class="text-xs text-gray-500 mt-0.5">
                                                 Komoditas: <strong class="text-emerald-700">{{ $schedule->crop?->name ?? 'Umum' }}</strong>
                                                 @if ($schedule->land)
-                                                    &bull; Lahan: {{ $schedule->land->name }}
+                                                    &bull; Lahan: {{ $schedule->land?->name ?? '-' }}
                                                 @endif
                                             </div>
                                         </div>

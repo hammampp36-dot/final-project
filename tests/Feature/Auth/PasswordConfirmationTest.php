@@ -21,6 +21,17 @@ test('password can be confirmed', function () {
     $response->assertSessionHasNoErrors();
 });
 
+test('admin confirming password is redirected to admin dashboard', function () {
+    $admin = User::factory()->admin()->create();
+
+    $response = $this->actingAs($admin)->post('/confirm-password', [
+        'password' => 'password',
+    ]);
+
+    $response->assertRedirect(route('admin.dashboard', absolute: false));
+    $response->assertSessionHasNoErrors();
+});
+
 test('password is not confirmed with invalid password', function () {
     $user = User::factory()->create();
 

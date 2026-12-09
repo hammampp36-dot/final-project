@@ -35,13 +35,15 @@ test('mf-07 admin can suspend, reactivate, and edit farmer profile while suspend
 
     expect($farmer->fresh()->isActive())->toBeFalse();
 
-    // Suspended farmer cannot log in
+    // Suspended farmer cannot log in and existing session state is invalidated
     auth()->logout();
-    $this->post('/login', [
-        'email' => $farmer->email,
-        'password' => 'password',
-    ])->assertSessionHasErrors('email');
+    $this->withSession(['stale_login_marker' => true])
+        ->post('/login', [
+            'email' => $farmer->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
     $this->assertGuest();
+    expect(session()->has('stale_login_marker'))->toBeFalse();
     expect(session('errors')->first('email'))->toContain('dinonaktifkan');
 
     // Suspended authenticated session is immediately logged out by EnsureUserIsActive middleware
@@ -77,7 +79,11 @@ test('mf-07 admin can suspend, reactivate, and edit farmer profile while suspend
     ])->assertRedirect(route('dashboard', absolute: false));
     $this->assertAuthenticatedAs($farmer);
 
-    // Negative: admin cannot suspend or edit another admin (403)
+    // Negative: admin cannot view, suspend, or edit another admin (403)
+    $this->actingAs($admin)
+        ->get(route('admin.users.show', $otherAdmin))
+        ->assertForbidden();
+
     $this->actingAs($admin)
         ->patch(route('admin.users.toggle-active', $otherAdmin))
         ->assertForbidden();

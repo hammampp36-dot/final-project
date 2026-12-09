@@ -65,3 +65,28 @@ test('unverified users can still access profile page to update email or resend v
         ->assertOk()
         ->assertSee('Alamat email Anda belum diverifikasi.');
 });
+
+test('admin email verification and already-verified redirects target admin dashboard', function () {
+    $unverifiedAdmin = User::factory()->admin()->unverified()->create();
+
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(60),
+        ['id' => $unverifiedAdmin->id, 'hash' => sha1($unverifiedAdmin->email)]
+    );
+
+    $this->actingAs($unverifiedAdmin)
+        ->get($verificationUrl)
+        ->assertRedirect(route('admin.dashboard', absolute: false).'?verified=1');
+
+    $verifiedAdmin = $unverifiedAdmin->fresh();
+    expect($verifiedAdmin->hasVerifiedEmail())->toBeTrue();
+
+    $this->actingAs($verifiedAdmin)
+        ->get(route('verification.notice'))
+        ->assertRedirect(route('admin.dashboard', absolute: false));
+
+    $this->actingAs($verifiedAdmin)
+        ->post(route('verification.send'))
+        ->assertRedirect(route('admin.dashboard', absolute: false));
+});

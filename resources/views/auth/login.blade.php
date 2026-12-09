@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h2 class="text-xl font-bold text-gray-900">Selamat Datang Kembali</h2>
+        <h1 class="text-xl font-bold text-gray-900">Selamat Datang Kembali</h1>
         <p class="text-xs text-gray-500 mt-1">Masuk untuk mengelola lahan, jadwal tanam, dan buku kas Anda.</p>
     </div>
 
@@ -59,7 +59,7 @@
         <div class="pt-2">
             <button
                 type="submit"
-                class="w-full py-2.5 px-4 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition duration-150"
+                class="w-full py-2.5 px-4 text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition duration-150"
             >
                 Masuk ke Akun
             </button>

@@ -4,6 +4,12 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="description" content="Agrismart adalah platform pertanian cerdas untuk manajemen lahan QR Code, jadwal budidaya otomatis, kalkulator tani, dan buku kas petani.">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ config('app.name', 'Agrismart') }} — Platform Pertanian Cerdas">
+        <meta property="og:description" content="Agrismart adalah platform pertanian cerdas untuk manajemen lahan QR Code, jadwal budidaya otomatis, kalkulator tani, dan buku kas petani.">
+        <meta property="og:image" content="{{ asset('favicon.ico') }}">
+        <link rel="icon" href="{{ asset('favicon.ico') }}">
 
         <title>{{ config('app.name', 'Agrismart') }} &mdash; Platform Pertanian Cerdas</title>
 

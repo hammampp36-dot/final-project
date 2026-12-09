@@ -1,6 +1,9 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Ini adalah area aman aplikasi. Silakan konfirmasi kata sandi Anda sebelum melanjutkan.') }}
+    <div class="mb-4">
+        <h1 class="text-xl font-bold text-gray-900 mb-1">Konfirmasi Kata Sandi</h1>
+        <p class="text-sm text-gray-600">
+            {{ __('Ini adalah area aman aplikasi. Silakan konfirmasi kata sandi Anda sebelum melanjutkan.') }}
+        </p>
     </div>
 
     <form method="POST" action="{{ route('password.confirm') }}">

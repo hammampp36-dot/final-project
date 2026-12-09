@@ -1,6 +1,9 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Terima kasih telah mendaftar! Sebelum memulai, silakan verifikasi alamat email Anda dengan mengeklik tautan yang baru saja kami kirimkan ke email Anda. Jika Anda tidak menerima email tersebut, kami dapat mengirimkannya kembali.') }}
+    <div class="mb-4">
+        <h1 class="text-xl font-bold text-gray-900 mb-1">Verifikasi Alamat Email</h1>
+        <p class="text-sm text-gray-600">
+            {{ __('Terima kasih telah mendaftar! Sebelum memulai, silakan verifikasi alamat email Anda dengan mengeklik tautan yang baru saja kami kirimkan ke email Anda. Jika Anda tidak menerima email tersebut, kami dapat mengirimkannya kembali.') }}
+        </p>
     </div>
 
     @if (session('status') == 'verification-link-sent')

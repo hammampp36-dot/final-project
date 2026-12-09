@@ -34,9 +34,7 @@ use Illuminate\Support\Facades\Route;
 // ==========================================
 // 1. PUBLIC ROUTES (UMUM)
 // ==========================================
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::view('/', 'welcome')->name('home');
 
 // ==========================================
 // 2. PETANI / USER ROUTES (LIVEWIRE POWERED)
@@ -92,46 +90,47 @@ Route::middleware('auth')->group(function () {
 // ==========================================
 // 3. ADMINISTRATOR ROUTES (LIVEWIRE POWERED)
 // ==========================================
-Route::middleware(['auth', 'verified', 'role:admin'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-        // 3.1 Executive Agro Dashboard
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    // 3.1 Executive Agro Dashboard
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-        // 3.2 Data Petani (Full Livewire Live Search + Edit & Suspend)
-        Route::get('/users', FarmerSearch::class)->name('users.index');
-        Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');
-        Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
-        Route::patch('/users/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->name('users.toggle-active');
-        Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+    // 3.2 Data Petani (Full Livewire Live Search + Edit & Suspend)
+    Route::get('/users', FarmerSearch::class)->name('users.index');
+    Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');
+    Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+    Route::patch('/users/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->name('users.toggle-active');
+    Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 
-        // 3.3 Master Katalog Tanaman (Full Livewire CRUD)
-        Route::get('/crops', CropManager::class)->name('crops.index');
-        Route::resource('crops', AdminCropController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+    // 3.3 Master Katalog Tanaman (Full Livewire CRUD)
+    Route::get('/crops', CropManager::class)->name('crops.index');
+    Route::get('/crops/create', [AdminCropController::class, 'create'])->name('crops.create');
+    Route::post('/crops', [AdminCropController::class, 'store'])->name('crops.store');
+    Route::get('/crops/{crop}/edit', [AdminCropController::class, 'edit'])->name('crops.edit');
+    Route::match(['put', 'patch'], '/crops/{crop}', [AdminCropController::class, 'update'])->name('crops.update');
+    Route::delete('/crops/{crop}', [AdminCropController::class, 'destroy'])->name('crops.destroy');
 
-        // 3.4 Supervisi Lahan Seluruh Petani (Full Livewire)
-        Route::get('/lands', LandManager::class)->name('lands.index');
-        Route::resource('lands', AdminLandController::class)->only(['destroy']);
+    // 3.4 Supervisi Lahan Seluruh Petani (Full Livewire)
+    Route::get('/lands', LandManager::class)->name('lands.index');
+    Route::delete('/lands/{land}', [AdminLandController::class, 'destroy'])->name('lands.destroy');
 
-        // 3.5 Supervisi Jadwal & Agenda Global (Full Livewire)
-        Route::get('/schedules', ScheduleManager::class)->name('schedules.index');
-        Route::patch('/schedules/{schedule}/toggle', [AdminScheduleController::class, 'toggleStatus'])->name('schedules.toggle');
-        Route::delete('/schedules/{schedule}', [AdminScheduleController::class, 'destroy'])->name('schedules.destroy');
+    // 3.5 Supervisi Jadwal & Agenda Global (Full Livewire)
+    Route::get('/schedules', ScheduleManager::class)->name('schedules.index');
+    Route::patch('/schedules/{schedule}/toggle', [AdminScheduleController::class, 'toggleStatus'])->name('schedules.toggle');
+    Route::delete('/schedules/{schedule}', [AdminScheduleController::class, 'destroy'])->name('schedules.destroy');
 
-        // 3.6 Master Kas Global & Ekspor Laporan CSV/Excel/PDF (Full Livewire)
-        Route::get('/transactions', TransactionManager::class)->name('transactions.index');
-        Route::get('/transactions/export', [AdminTransactionController::class, 'exportCsv'])->name('transactions.export');
-        Route::get('/transactions/export/excel', [AdminTransactionController::class, 'exportExcel'])->name('transactions.export.excel');
-        Route::get('/transactions/export/pdf', [AdminTransactionController::class, 'exportPdf'])->name('transactions.export.pdf');
-        Route::delete('/transactions/{transaction}', [AdminTransactionController::class, 'destroy'])->name('transactions.destroy');
+    // 3.6 Master Kas Global & Ekspor Laporan CSV/Excel/PDF (Full Livewire)
+    Route::get('/transactions', TransactionManager::class)->name('transactions.index');
+    Route::get('/transactions/export', [AdminTransactionController::class, 'exportCsv'])->name('transactions.export');
+    Route::get('/transactions/export/excel', [AdminTransactionController::class, 'exportExcel'])->name('transactions.export.excel');
+    Route::get('/transactions/export/pdf', [AdminTransactionController::class, 'exportPdf'])->name('transactions.export.pdf');
+    Route::delete('/transactions/{transaction}', [AdminTransactionController::class, 'destroy'])->name('transactions.destroy');
 
-        // 3.7 Kalkulator Makro Skala Besar (Full Livewire)
-        Route::get('/calculator', FarmCalculator::class)->name('calculator');
+    // 3.7 Kalkulator Makro Skala Besar (Full Livewire)
+    Route::get('/calculator', FarmCalculator::class)->name('calculator');
 
-        // 3.8 Supervisi Hasil Panen Aktual Global (Full Livewire)
-        Route::get('/harvests', HarvestManager::class)->name('harvests.index');
-    });
+    // 3.8 Supervisi Hasil Panen Aktual Global (Full Livewire)
+    Route::get('/harvests', HarvestManager::class)->name('harvests.index');
+});
 
 // ==========================================
 // 4. MANUAL AUTHENTICATION ROUTES

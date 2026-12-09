@@ -232,3 +232,25 @@ test('modals and icon-only buttons include dialog semantics, aria-labels, escape
     $css = file_get_contents(public_path('build/'.$manifest['resources/css/app.css']['file']));
     expect($css)->toContain('focus-visible');
 });
+
+test('public pages have semantic main landmark, single h1 without skipped heading levels, seo description, and accessible emerald buttons', function () {
+    foreach (['home', 'login', 'register', 'password.request'] as $routeName) {
+        $html = $this->get(route($routeName))->assertOk()->getContent();
+
+        expect($html)
+            ->toContain('<main')
+            ->toContain('<meta name="description"')
+            ->not->toContain('bg-emerald-600 hover:bg-emerald-700 text-white')
+            ->not->toContain('text-white bg-emerald-600');
+
+        expect(substr_count($html, '<h1'))->toBe(1);
+    }
+
+    $homeHtml = $this->get(route('home'))->assertOk()->getContent();
+    expect($homeHtml)
+        ->toContain('<h2')
+        ->not->toContain('<h3');
+
+    expect(User::ROLE_USER)->toBe('user');
+    expect(User::ROLE_ADMIN)->toBe('admin');
+});
