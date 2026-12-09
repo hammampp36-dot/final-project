@@ -24,6 +24,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public const ROLE_ADMIN = 'admin';
 
     /**
+     * Assign the default farmer role when creating new users without an explicit role.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $user): void {
+            $user->role ??= self::ROLE_USER;
+        });
+    }
+
+    /**
      * Check if user is an Administrator.
      */
     public function isAdmin(): bool

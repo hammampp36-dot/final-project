@@ -60,6 +60,7 @@ class AdminDashboardController extends Controller
         // 5 Agenda Kritis / Terlewat
         $criticalSchedules = Schedule::with(['user', 'crop', 'land'])
             ->where('status', 'pending')
+            ->whereDate('scheduled_date', '<', Carbon::today())
             ->orderBy('scheduled_date', 'asc')
             ->take(5)
             ->get();
