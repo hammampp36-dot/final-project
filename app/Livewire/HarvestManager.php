@@ -193,7 +193,7 @@ class HarvestManager extends Component
 
     public function render(): View
     {
-        $isAdmin = Auth::check() && Auth::user()->isAdmin() && $this->isAdmin;
+        $isAdmin = Auth::check() && Auth::user()->isAdmin() && ($this->isAdmin || request()->routeIs('admin.*'));
         $baseQuery = $isAdmin ? Harvest::query() : Harvest::where('user_id', Auth::id());
 
         $aggregates = (clone $baseQuery)

@@ -70,6 +70,7 @@ test('mf-07 admin can suspend, reactivate, and edit farmer profile while suspend
     $farmer->refresh();
     expect($farmer->name)->toBe('Petani Diperbarui');
     expect($farmer->email)->toBe('petani.baru@example.com');
+    expect($farmer->email_verified_at)->toBeNull();
 
     // Reactivated farmer can now log in again
     auth()->logout();
@@ -95,7 +96,8 @@ test('mf-07 admin can suspend, reactivate, and edit farmer profile while suspend
         ])
         ->assertForbidden();
 
-    // Negative: farmer cannot suspend or edit another farmer (403)
+    // Negative: verified farmer cannot suspend or edit another farmer (403)
+    $farmer->forceFill(['email_verified_at' => now()])->save();
     $this->actingAs($farmer)
         ->patch(route('admin.users.toggle-active', $farmer))
         ->assertForbidden();

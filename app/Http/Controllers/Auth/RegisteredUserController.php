@@ -33,13 +33,11 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
-        $user = new User([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
-        $user->role = User::ROLE_USER;
-        $user->save();
 
         event(new Registered($user));
 

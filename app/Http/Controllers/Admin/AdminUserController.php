@@ -19,7 +19,7 @@ class AdminUserController extends Controller
     public function show(User $user, TransactionService $transactionService): View
     {
         abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
-        abort_if($user->role === 'admin', 403, 'Tidak dapat melihat profil administrator melalui menu ini.');
+        abort_if($user->isAdmin(), 403, 'Tidak dapat melihat profil administrator melalui menu ini.');
 
         $user->load([
             'lands',
@@ -52,14 +52,21 @@ class AdminUserController extends Controller
             ],
         ]);
 
-        $user->update($validated);
+        $user->fill($validated);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
 
         return redirect()->route('admin.users.show', $user)
             ->with('success', "Profil petani {$user->name} berhasil diperbarui.");
     }
 
     /**
-     * Suspend or reactivate a farmer account.
+     * Suspend or reactivate a farmer account via the users.is_active column
+     * (added in migration 2026_12_01_164920_add_is_active_to_users_table).
      */
     public function toggleActive(User $user): RedirectResponse
     {
@@ -81,7 +88,7 @@ class AdminUserController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
-        abort_if($user->role === 'admin', 403, 'Tidak dapat menghapus akun administrator.');
+        abort_if($user->isAdmin(), 403, 'Tidak dapat menghapus akun administrator.');
 
         $userName = $user->name;
         $user->delete();

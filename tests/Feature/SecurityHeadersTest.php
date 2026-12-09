@@ -21,7 +21,52 @@ test('web responses include expected security headers and omit x-powered-by', fu
         ->toContain("'unsafe-inline'")
         ->toContain("'unsafe-eval'")
         ->toContain("img-src 'self' data: blob:")
-        ->toContain('https://fonts.bunny.net');
+        ->toContain('https://fonts.bunny.net')
+        ->not->toContain('5173')
+        ->not->toContain('5174');
+});
+
+test('Strict-Transport-Security header is sent only on secure production requests and omitted locally', function () {
+    $originalEnv = app()->environment();
+
+    try {
+        app()->detectEnvironment(fn () => 'production');
+
+        $this->get('https://finall-project-asli.test/')
+            ->assertOk()
+            ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+
+        $this->get('http://finall-project-asli.test/')
+            ->assertOk()
+            ->assertHeaderMissing('Strict-Transport-Security');
+
+        app()->detectEnvironment(fn () => 'local');
+
+        $this->get('https://finall-project-asli.test/')
+            ->assertOk()
+            ->assertHeaderMissing('Strict-Transport-Security');
+    } finally {
+        app()->detectEnvironment(fn () => $originalEnv);
+    }
+});
+
+test('local environment CSP permits local Vite dev origins while non-local remains strict', function () {
+    $originalEnv = app()->environment();
+    app()->detectEnvironment(fn () => 'local');
+
+    try {
+        $response = $this->get('/');
+        $csp = (string) $response->headers->get('Content-Security-Policy');
+
+        expect($csp)
+            ->toContain('http://localhost:5173')
+            ->toContain('http://127.0.0.1:5173')
+            ->toContain('http://localhost:5174')
+            ->toContain('ws://localhost:5173')
+            ->not->toContain('[::1]');
+    } finally {
+        app()->detectEnvironment(fn () => $originalEnv);
+    }
 });
 
 test('lands show view renders valid qr svg and blocks non-svg injection', function () {

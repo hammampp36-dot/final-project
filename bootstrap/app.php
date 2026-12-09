@@ -15,6 +15,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $rawTrustedProxies = trim((string) env('TRUSTED_PROXIES', ''));
+        $trustedProxies = $rawTrustedProxies === ''
+            ? []
+            : ($rawTrustedProxies === '*'
+                ? '*'
+                : array_values(array_filter(array_map('trim', explode(',', $rawTrustedProxies)))));
+
+        $middleware->trustProxies(at: $trustedProxies);
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'active' => EnsureUserIsActive::class,

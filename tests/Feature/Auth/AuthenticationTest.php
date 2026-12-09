@@ -25,6 +25,20 @@ test('users can authenticate using the login screen', function () {
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
+test('non-admin users with admin intended url are redirected to user dashboard instead of 403', function () {
+    $user = User::factory()->user()->create();
+
+    $this->get('/admin/dashboard')->assertRedirect(route('login'));
+
+    $response = $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticatedAs($user);
+    $response->assertRedirect(route('dashboard', absolute: false));
+});
+
 test('admins are redirected to admin dashboard after login', function () {
     $admin = User::factory()->admin()->create();
 

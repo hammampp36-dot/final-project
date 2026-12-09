@@ -168,7 +168,7 @@ class TransactionManager extends Component
 
     public function render(): View
     {
-        $isAdmin = Auth::check() && Auth::user()->isAdmin() && $this->isAdmin;
+        $isAdmin = Auth::check() && Auth::user()->isAdmin() && ($this->isAdmin || request()->routeIs('admin.*'));
         $service = app(TransactionService::class);
         $scopeUser = $isAdmin ? null : Auth::user();
         $month = $this->filterMonth !== '' ? $this->filterMonth : null;
