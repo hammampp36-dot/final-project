@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Carbon::setLocale(config('app.locale', 'id'));
 
-        if ($this->app->environment('production')) {
+        if (app()->isProduction()) {
             URL::forceScheme('https');
         }
     }

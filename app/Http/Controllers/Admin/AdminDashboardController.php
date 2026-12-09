@@ -10,6 +10,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Services\TransactionService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
@@ -19,6 +20,8 @@ class AdminDashboardController extends Controller
      */
     public function index(TransactionService $transactionService): View
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         $today = Carbon::today()->format('Y-m-d');
 
         // Metrik Agregat Global

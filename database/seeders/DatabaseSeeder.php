@@ -18,25 +18,23 @@ class DatabaseSeeder extends Seeder
         $this->call(CropSeeder::class);
 
         // Administrator Agrismart
-        User::updateOrCreate(
-            ['email' => 'admin@agrismart.id'],
-            [
-                'name' => 'Administrator Agrismart',
-                'password' => bcrypt('password'),
-                'role' => 'admin',
-                'email_verified_at' => now(),
-            ]
-        );
+        $admin = User::firstOrNew(['email' => 'admin@agrismart.id']);
+        $admin->fill([
+            'name' => 'Administrator Agrismart',
+            'password' => bcrypt('password'),
+        ]);
+        $admin->role = User::ROLE_ADMIN;
+        $admin->email_verified_at = now();
+        $admin->save();
 
         // Petani Mitra (User)
-        User::updateOrCreate(
-            ['email' => 'petani@agrismart.id'],
-            [
-                'name' => 'Petani Pintar',
-                'password' => bcrypt('password'),
-                'role' => 'user',
-                'email_verified_at' => now(),
-            ]
-        );
+        $farmer = User::firstOrNew(['email' => 'petani@agrismart.id']);
+        $farmer->fill([
+            'name' => 'Petani Pintar',
+            'password' => bcrypt('password'),
+        ]);
+        $farmer->role = User::ROLE_USER;
+        $farmer->email_verified_at = now();
+        $farmer->save();
     }
 }

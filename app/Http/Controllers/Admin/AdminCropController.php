@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Crop;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -16,6 +17,8 @@ class AdminCropController extends Controller
      */
     public function create(): View
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         return view('admin.crops.create');
     }
 
@@ -24,6 +27,8 @@ class AdminCropController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('crops', 'name')->whereNull('deleted_at')],
             'category' => ['required', 'string', 'max:100'],
@@ -50,6 +55,8 @@ class AdminCropController extends Controller
      */
     public function edit(Crop $crop): View
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         return view('admin.crops.edit', compact('crop'));
     }
 
@@ -58,6 +65,8 @@ class AdminCropController extends Controller
      */
     public function update(Request $request, Crop $crop): RedirectResponse
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('crops', 'name')->whereNull('deleted_at')->ignore($crop->id)],
             'category' => ['required', 'string', 'max:100'],
@@ -84,6 +93,8 @@ class AdminCropController extends Controller
      */
     public function destroy(Crop $crop): RedirectResponse
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         $cropName = $crop->name;
         $crop->delete();
 

@@ -9,6 +9,7 @@ use App\Services\TransactionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminTransactionController extends Controller
@@ -18,6 +19,8 @@ class AdminTransactionController extends Controller
      */
     public function destroy(Transaction $transaction, TransactionService $transactionService): RedirectResponse
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         $desc = $transaction->category.' (Rp '.number_format($transaction->amount, 0, ',', '.').')';
         $transactionService->delete($transaction);
 
@@ -30,6 +33,8 @@ class AdminTransactionController extends Controller
      */
     public function exportCsv(Request $request, TransactionService $transactionService): StreamedResponse
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         $month = is_string($request->query('month')) ? $request->query('month') : null;
         $dateFrom = is_string($request->query('date_from')) ? $request->query('date_from') : null;
         $dateTo = is_string($request->query('date_to')) ? $request->query('date_to') : null;
@@ -52,6 +57,8 @@ class AdminTransactionController extends Controller
         TransactionService $transactionService,
         FinanceExportService $financeExportService
     ): Response {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         $month = is_string($request->query('month')) ? $request->query('month') : null;
         $dateFrom = is_string($request->query('date_from')) ? $request->query('date_from') : null;
         $dateTo = is_string($request->query('date_to')) ? $request->query('date_to') : null;
@@ -77,6 +84,8 @@ class AdminTransactionController extends Controller
         TransactionService $transactionService,
         FinanceExportService $financeExportService
     ): Response {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         $month = is_string($request->query('month')) ? $request->query('month') : null;
         $dateFrom = is_string($request->query('date_from')) ? $request->query('date_from') : null;
         $dateTo = is_string($request->query('date_to')) ? $request->query('date_to') : null;

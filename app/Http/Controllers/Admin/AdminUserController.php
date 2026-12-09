@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\TransactionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -17,6 +18,7 @@ class AdminUserController extends Controller
      */
     public function show(User $user, TransactionService $transactionService): View
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
         abort_if($user->role === 'admin', 403, 'Tidak dapat melihat profil administrator melalui menu ini.');
 
         $user->load([
@@ -35,6 +37,7 @@ class AdminUserController extends Controller
      */
     public function update(Request $request, User $user): RedirectResponse
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
         abort_if($user->isAdmin(), 403, 'Tidak dapat mengubah profil administrator melalui menu ini.');
 
         $validated = $request->validate([
@@ -60,6 +63,7 @@ class AdminUserController extends Controller
      */
     public function toggleActive(User $user): RedirectResponse
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
         abort_if($user->isAdmin(), 403, 'Tidak dapat menangguhkan akun administrator.');
 
         $user->update([
@@ -76,6 +80,7 @@ class AdminUserController extends Controller
      */
     public function destroy(User $user): RedirectResponse
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
         abort_if($user->role === 'admin', 403, 'Tidak dapat menghapus akun administrator.');
 
         $userName = $user->name;
