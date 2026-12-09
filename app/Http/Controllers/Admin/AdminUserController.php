@@ -19,7 +19,7 @@ class AdminUserController extends Controller
     public function show(User $user, TransactionService $transactionService): View
     {
         abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
-        abort_if($user->isAdmin(), 403, 'Tidak dapat melihat profil administrator melalui menu ini.');
+        abort_if($user->role === 'admin', 403, 'Tidak dapat melihat profil administrator melalui menu ini.');
 
         $user->load([
             'lands',
@@ -81,7 +81,7 @@ class AdminUserController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
-        abort_if($user->isAdmin(), 403, 'Tidak dapat menghapus akun administrator.');
+        abort_if($user->role === 'admin', 403, 'Tidak dapat menghapus akun administrator.');
 
         $userName = $user->name;
         $user->delete();

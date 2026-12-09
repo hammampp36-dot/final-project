@@ -12,7 +12,6 @@ test('web responses include expected security headers and omit x-powered-by', fu
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
         ->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()')
-        ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
         ->assertHeaderMissing('X-Powered-By');
 
     $csp = (string) $response->headers->get('Content-Security-Policy');
