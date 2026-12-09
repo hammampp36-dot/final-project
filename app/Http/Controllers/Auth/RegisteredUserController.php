@@ -33,10 +33,11 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
-        $data = $request->only(['name', 'email', 'password']);
-        $data['password'] = Hash::make($validated['password']);
-
-        $user = User::create($data);
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
 
         event(new Registered($user));
 
