@@ -32,14 +32,19 @@ class Crop extends Model
      */
     public static function cachedMasterList(): Collection
     {
-        /** @var Collection<int, Crop> $crops */
-        $crops = Cache::remember(
-            self::MASTER_LIST_CACHE_KEY,
-            now()->addMinutes(10),
-            fn (): Collection => static::query()->orderBy('name')->get()
-        );
+        $cached = Cache::get(self::MASTER_LIST_CACHE_KEY);
 
-        return $crops;
+        if (! is_array($cached)) {
+            Cache::forget(self::MASTER_LIST_CACHE_KEY);
+            $cached = Cache::remember(
+                self::MASTER_LIST_CACHE_KEY,
+                now()->addMinutes(10),
+                fn (): array => static::query()->orderBy('name')->get()->map(fn (self $crop): array => $crop->getAttributes())->all()
+            );
+        }
+
+        /** @var Collection<int, Crop> */
+        return static::hydrate($cached);
     }
 
     /**
