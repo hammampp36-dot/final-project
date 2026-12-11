@@ -74,10 +74,10 @@ class AdminUserController extends Controller
         abort_if($user->isAdmin(), 403, 'Tidak dapat menangguhkan akun administrator.');
 
         $user->update([
-            'is_active' => ! $user->isActive(),
+            'is_active' => ! (bool) $user->is_active,
         ]);
 
-        $statusLabel = $user->isActive() ? 'diaktifkan kembali' : 'ditangguhkan';
+        $statusLabel = $user->is_active ? 'diaktifkan kembali' : 'ditangguhkan';
 
         return back()->with('success', "Akun petani {$user->name} berhasil {$statusLabel}.");
     }

@@ -13,13 +13,11 @@ use Illuminate\Support\Facades\DB;
 class AdminLandController extends Controller
 {
     /**
-     * Remove the specified land from storage with policy authorization and audit logging.
+     * Remove the specified land from storage with explicit admin authorization and audit logging.
      */
     public function destroy(Request $request, Land $land): RedirectResponse
     {
         abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
-
-        $this->authorize('delete', $land);
 
         $landName = $land->name;
         $oldValues = $land->only(['user_id', 'name', 'area_size', 'location', 'qr_code_text']);
