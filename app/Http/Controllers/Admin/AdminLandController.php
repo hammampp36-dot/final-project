@@ -17,6 +17,8 @@ class AdminLandController extends Controller
      */
     public function destroy(Request $request, Land $land): RedirectResponse
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Akses tidak diizinkan.');
+
         $this->authorize('delete', $land);
 
         $landName = $land->name;

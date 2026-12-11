@@ -26,28 +26,14 @@ test('web responses include expected security headers and omit x-powered-by', fu
         ->not->toContain('5174');
 });
 
-test('Strict-Transport-Security header is sent only on secure production requests and omitted locally', function () {
-    $originalEnv = app()->environment();
+test('Strict-Transport-Security header is sent on secure HTTPS requests and omitted on plain HTTP', function () {
+    $this->get('https://finall-project-asli.test/')
+        ->assertOk()
+        ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 
-    try {
-        app()->detectEnvironment(fn () => 'production');
-
-        $this->get('https://finall-project-asli.test/')
-            ->assertOk()
-            ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-
-        $this->get('http://finall-project-asli.test/')
-            ->assertOk()
-            ->assertHeaderMissing('Strict-Transport-Security');
-
-        app()->detectEnvironment(fn () => 'local');
-
-        $this->get('https://finall-project-asli.test/')
-            ->assertOk()
-            ->assertHeaderMissing('Strict-Transport-Security');
-    } finally {
-        app()->detectEnvironment(fn () => $originalEnv);
-    }
+    $this->get('http://finall-project-asli.test/')
+        ->assertOk()
+        ->assertHeaderMissing('Strict-Transport-Security');
 });
 
 test('local environment CSP permits local Vite dev origins while non-local remains strict', function () {

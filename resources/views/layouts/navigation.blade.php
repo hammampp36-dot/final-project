@@ -66,6 +66,10 @@
                         <x-nav-link :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">
                             {{ __('Keuangan Kas Saya') }}
                         </x-nav-link>
+
+                        <x-nav-link :href="route('ai-advisor.index')" :active="request()->routeIs('ai-advisor.*')">
+                            {{ __('Konsultan AI') }}
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -191,6 +195,10 @@
 
                 <x-responsive-nav-link :href="route('transactions.index')" :active="request()->routeIs('transactions.*')">
                     {{ __('Keuangan Kas Saya') }}
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('ai-advisor.index')" :active="request()->routeIs('ai-advisor.*')">
+                    {{ __('Konsultan AI') }}
                 </x-responsive-nav-link>
             @endif
         </div>

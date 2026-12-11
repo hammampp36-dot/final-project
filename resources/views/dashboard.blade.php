@@ -10,6 +10,9 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('ai-advisor.index') }}" class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center">
+                    <span aria-hidden="true" class="me-1.5">🤖</span> Konsultan AI
+                </a>
                 <a href="{{ route('harvests.index', ['create' => 1]) }}" class="px-4 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center">
                     <span aria-hidden="true" class="me-1.5">🧺</span> Catat Hasil Panen
                 </a>

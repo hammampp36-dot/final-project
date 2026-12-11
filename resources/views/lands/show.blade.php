@@ -16,6 +16,10 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a href="{{ route('ai-advisor.index', ['land_id' => $land->id]) }}" class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold rounded-xl transition inline-flex items-center">
+                    <span aria-hidden="true" class="me-1.5">🤖</span>
+                    Analisis AI
+                </a>
                 <a href="{{ route('lands.qr-download', $land) }}" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-semibold rounded-xl transition inline-flex items-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-1.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />

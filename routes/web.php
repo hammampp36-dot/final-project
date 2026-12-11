@@ -11,6 +11,7 @@ use App\Http\Controllers\LandController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\TransactionController;
+use App\Livewire\AiAdvisor;
 use App\Livewire\CropManager;
 use App\Livewire\FarmCalculator;
 use App\Livewire\FarmerSearch;
@@ -76,6 +77,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // 2.7 Modul Catatan Hasil Panen Aktual per Lahan/Siklus (Full Livewire)
     Route::get('/harvests', HarvestManager::class)->name('harvests.index');
+
+    // 2.8 Modul Konsultan AI Agronomi Berbasis Data Kebun (Full Livewire + Gemini API)
+    Route::get('/ai-advisor', AiAdvisor::class)->name('ai-advisor.index');
 });
 
 // ==========================================
